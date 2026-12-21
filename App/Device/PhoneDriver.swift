@@ -7,6 +7,33 @@ struct ControlIssue: LocalizedError {
 
 typealias Fields = [String: JSONValue]
 
+/// Presentation only. These coordinates never authorize or trigger a touch.
+struct CursorMark {
+    enum Kind { case aim, reported, estimated }
+    let x: Double
+    let y: Double
+    let kind: Kind
+    init?(x: Double, y: Double, in screen: Frame, kind: Kind) {
+        guard screen.width > 0, screen.height > 0,
+              x >= screen.x, x < screen.maxX, y >= screen.y, y < screen.maxY else { return nil }
+        self.x = (x - screen.x) / screen.width
+        self.y = (y - screen.y) / screen.height
+        self.kind = kind
+    }
+    static func tapped(_ reply: Fields, ref: String, frame: Frame, screen: Frame) -> Self? {
+        // iCTRL 1.98 returns the point in a human-readable result. Never retain
+        // or display the surrounding text, which may include a field's label.
+        if let line = reply["message"]?.stringValue, line.hasPrefix("Tapped ref \(ref) "),
+           let start = line.range(of: " at (", options: .backwards), line.last == ")" {
+            let parts = line[start.upperBound...].dropLast().split(separator: ",", omittingEmptySubsequences: false)
+            if parts.count == 2, let x = Double(parts[0]), let y = Double(parts[1]),
+               x >= frame.x - 1, x <= frame.maxX, y >= frame.y - 1, y <= frame.maxY,
+               let mark = Self(x: x, y: y, in: screen, kind: .reported) { return mark }
+        }
+        return Self(x: frame.x + frame.width / 2, y: frame.y + frame.height / 2, in: screen, kind: .estimated)
+    }
+}
+
 /// The runner owns the UI test. Only documented, local, paired RPCs are used.
 struct PhoneDriver {
     let rpc: (String, Fields) async throws -> Fields
@@ -34,7 +61,8 @@ struct PhoneDriver {
         return app
     }
 
-    func perform(_ order: Order, activate: Bool, matching expected: ScreenPage? = nil) async throws -> Packet {
+    func perform(_ order: Order, activate: Bool, matching expected: ScreenPage? = nil,
+                 screen: Frame? = nil, onTap: (@MainActor (CursorMark) -> Void)? = nil) async throws -> Packet {
         guard order.isAllowed else { throw ControlIssue("이 작업은 직접 진행해 주세요.") }
         let app = order.target
         try await ensureUnlocked()
@@ -59,12 +87,12 @@ struct PhoneDriver {
             else if let back = page.labels.first(where: { ["뒤로", "Back"].contains($0) }) { name = back }
             else { throw ControlIssue("뒤로 가는 버튼이 보이지 않아요.") }
             let item = try page.match(name)
-            try await tap(item, app: app)
+            try await tap(item, app: app, screen: screen ?? page.screen, onTap: onTap)
             return .result("‘\(name)’ 항목을 눌렀어요.", true)
         case .search(let text), .type(let text):
             let search = order.action == .search(text)
             let item = try page.input(search: search)
-            try await tap(item, app: app)
+            try await tap(item, app: app, screen: screen ?? page.screen, onTap: onTap)
             let edited = try await snapshot(app)
             let current = try edited.input(search: search)
             guard page.sameField(item, current), edited.keyboard, try await foreground() == app else {
@@ -85,6 +113,21 @@ struct PhoneDriver {
         return try ScreenPage(data, app: app)
     }
 
+    // Discard only a transition within the same verified app. A lock, app
+    // change, alert or secure field still throws and tears down the call.
+    func liveFrame(_ app: Destination) async throws -> (ScreenPage, Data)? {
+        try await ensureUnlocked()
+        let before = try await snapshot(app)
+        try Task.checkCancellation()
+        let shot = try await rpc("screenshot", ["format": "jpeg", "scale": 1, "quality": 0.55])
+        let after = try await snapshot(app)
+        guard try await foreground() == app else { throw ControlIssue("앱이 바뀌어 공유를 종료했어요.") }
+        guard before.nodes == after.nodes, before.keyboard == after.keyboard else { return nil }
+        guard let text = shot["data"]?.stringValue, text.utf8.count < 8_000_000,
+              let jpeg = Data(base64Encoded: text) else { throw ControlIssue("화면을 읽을 수 없어 공유를 종료했어요.") }
+        return (after, jpeg)
+    }
+
     func image(for app: Destination, expecting labels: [String]) async throws -> Data {
         try await ensureUnlocked()
         let before = try await snapshot(app)
@@ -96,7 +139,8 @@ struct PhoneDriver {
         return jpeg
     }
 
-    private func tap(_ item: PageNode, app: Destination) async throws {
+    private func tap(_ item: PageNode, app: Destination, screen: Frame?,
+                     onTap: (@MainActor (CursorMark) -> Void)?) async throws {
         let key = item.identifier.isEmpty ? item.label : item.identifier
         guard !key.isEmpty, !Order.restricted(key), !Order.restricted(item.label) else {
             throw ControlIssue("이 항목은 직접 확인해 주세요.")
@@ -118,11 +162,16 @@ struct PhoneDriver {
             $0.identifier == item.identifier && $0.frame == item.frame }) else {
             throw ControlIssue("항목 위치가 바뀌어 멈췄어요.")
         }
-        _ = try await rpc("tap", ["ref": .string(ref)])
+        let result = try await rpc("tap", ["ref": .string(ref)])
+        if let screen, let onTap, !Task.isCancelled,
+           let mark = CursorMark.tapped(result, ref: ref, frame: item.frame, screen: screen) {
+            await onTap(mark)
+        }
     }
 }
 
 struct ScreenPage {
+    let screen: Frame?
     let nodes: [PageNode]
     let keyboard: Bool
     private static let kinds = ["Button", "StaticText", "Link", "Cell", "SearchField", "TextField", "TextView"]
@@ -137,6 +186,7 @@ struct ScreenPage {
             throw ControlIssue("선택한 앱을 확인할 수 없거나 알림이 떠 있어요.")
         }
         let all = PageSource.parse(source)
+        screen = all.first { $0.kind == "Application" || $0.kind == "Window" }?.frame
         guard !all.isEmpty, !all.contains(where: { ["SecureTextField", "Alert"].contains($0.kind) }) else {
             throw ControlIssue("보안 입력란이나 알림을 직접 확인해 주세요.")
         }

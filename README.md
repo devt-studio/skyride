@@ -6,9 +6,9 @@
 <p align="center">한국어로 iPhone 앱의 화면을 읽고, 항목을 누르고, 글자를 입력하는 실험용 앱</p>
 <p align="center"><a href="docs/INSTALL.ko.md">설치 안내</a> · <a href="docs/README.en.md">English</a> · <a href="docs/DEVELOPMENT.md">Build &amp; tests</a> · <a href="LICENSE">License</a></p>
 
-**0.3 실험판 · iOS 17 이상 · 개발자 모드 필요**
+**0.4 실험판 · iOS 17 이상 · 개발자 모드 필요** · [Joyride와의 차이 및 검증 결과](docs/JOYRIDE.ko.md)
 
-Skyride는 [Joyride](https://github.com/fundotinc/joyride)의 실시간 음성 조작 방식을 iPhone에 적용하는 오픈 소스 프로젝트입니다. [iCTRL](https://github.com/OpenMinis/iCTRL)의 UI 테스트 실행기가 화면을 읽고 터치를 수행합니다. 연결 후에는 Mac을 계속 연결해 두지 않아도 됩니다.
+Skyride는 [Joyride](https://github.com/fundotinc/joyride)의 실시간 음성 조작 방식을 iPhone에 적용하는 오픈 소스 프로젝트입니다. Skyride가 음성 연결과 명령 확인을 맡고, 같은 iPhone에 설치하는 [iCTRL](https://github.com/OpenMinis/iCTRL) 실행기가 화면을 읽고 실제로 탭하고 입력합니다. 한 줄 설치에 두 앱이 모두 포함됩니다.
 
 > [!IMPORTANT]
 > **실제 Skydive 연결은 아직 검증하지 못했습니다.** iPhone용 빌드와 시뮬레이터의 로컬 WebRTC 영상·명령 교환을 확인했습니다. 실기기 설치, ChatGPT 로그인, 서버의 세션 수락, 마이크로 명령해 앱을 제어하는 전 과정은 미검증입니다. [OpenAI 공식 Skydive 안내](https://learn.chatgpt.com/docs/features/skydive)는 Mac과 Windows를 대상으로 합니다. 이 프로젝트는 비공식입니다.
@@ -25,7 +25,13 @@ git clone --depth 1 https://github.com/devt-studio/skyride.git && ./skyride/Inst
 2. 표시된 기기와 개발 팀을 확인하고 `y`를 입력하세요. Xcode가 필요한 기기 등록과 개발 서명을 진행합니다. 도우미는 개발자 디스크 이미지(DDI)를 준비하고 Skyride와 iCTRL 실행기를 빌드 또는 다운로드해 설치합니다.
 3. iPhone에서 실행기 알림을 허용하고 **This device only**를 확인한 뒤 Mac에서 Return을 누르세요. Skyride가 열리면 **이 iPhone의 iCTRL 연결**을 누르고 직접 요청한 페어링만 승인하세요.
 
-**다음부터는** 받은 `skyride` 폴더의 **Install.command**를 더블클릭하면 같은 버전으로 다시 설치할 수 있습니다. 평소에는 iPhone에서 두 앱을 열면 됩니다. 이 경로에는 SideStore, GitHub 포크, 별도 IPA 준비가 필요 없습니다.
+**업데이트**는 처음 명령을 실행했던 위치에서 다음 한 줄로 진행합니다. 같은 개발 팀을 선택하세요.
+
+```sh
+git -C skyride pull --ff-only && ./skyride/Install.command
+```
+
+같은 버전의 서명만 갱신하려면 받은 `skyride` 폴더의 **Install.command**를 더블클릭하세요. 평소에는 iPhone에서 두 앱을 열면 됩니다. 이 경로에는 SideStore, GitHub 포크, 별도 IPA 준비가 필요 없습니다.
 
 [서명·갱신과 문제 해결](docs/INSTALL.ko.md#quick) · [도우미 코드 확인](Tools/install_device.py)
 
@@ -51,7 +57,20 @@ GitHub의 **Code → Download ZIP**에는 소스만 들어 있습니다. 설치�
 3. 설정 앱 첫 화면을 열었다가 Skyride로 돌아옵니다. **기기 내 명령**에 `설정 열고 일반 눌러`를 입력합니다. 기기 언어가 한국어일 때 설정의 ‘일반’ 화면이 열리는지 확인합니다.
 4. 실시간 연결을 시험할 때는 앱을 선택하고 **ChatGPT 로그인 및 실시간 연결**을 누릅니다. 아래 주의 사항을 확인하고 직접 승인합니다.
 
-**멈추려면** 실시간 공유 중 Skyride로 돌아오거나 **실시간 공유 중지**를 누릅니다. **연결 종료** 후 iCTRL 알림에서 **Stop Server**까지 눌러 실행기를 끄세요. 이미 보낸 입력은 완료될 수 있습니다.
+**멈추려면** 실시간 공유 중 Skyride로 돌아오거나 **공유 중지**를 누릅니다. **연결 종료** 후 iCTRL 알림에서 **Stop Server**까지 눌러 실행기를 끄세요. 이미 보낸 입력은 완료될 수 있습니다.
+
+<br clear="right">
+
+## 클릭 위치는 어떻게 보이나요?
+
+<img src="docs/skyride-cursor.png" alt="로그인 없이 볼 수 있는 커서 예시. 왼쪽은 AI가 가리킨 곳, 오른쪽은 실행기가 보고한 탭 위치입니다." align="right" width="212">
+
+로그인 전에 첫 화면의 **커서 미리 보기**를 눌러 보세요. 오른쪽은 시뮬레이터에서 촬영한 예시 화면입니다.
+
+- **Live를 시작하기 전**에 **커서 작은 창**을 켜세요. 지원 기기에서는 공유 영상의 축소판을 iOS 화면 속 화면(PiP)으로 띄우도록 구현했습니다. 다른 앱의 버튼 위에 직접 그리는 Android 방식과 차이가 있습니다. 실기기에서 작은 창이 열리는지는 아직 확인하지 못했습니다.
+- **화살표**는 AI가 가리킨 위치입니다. **실선 원**은 iCTRL이 보고한 탭 좌표이고, **점선 원**은 좌표가 없을 때 버튼 중앙으로 추정한 위치입니다. 실제 대상이 가려지면 작은 창을 옮기세요. 작은 창 자체가 공유 화면에 잡힐 수 있습니다.
+- **Skyride로 돌아오면** 공유가 끝나고 최근 탭 최대 5개의 위치가 모식도에 표시됩니다. 좌표만 메모리에 두고 화면 사진은 기록하지 않습니다. 작은 창이 없어도 이용할 수 있습니다.
+- **알림 센터에서 음소거·중지 사용**을 허용하면 Live 중 Skyride 알림을 길게 눌러 제어할 수 있습니다. 음소거 중에도 화면 공유와 조작은 계속됩니다.
 
 <br clear="right">
 
@@ -77,7 +96,7 @@ iCTRL에 연결하면 **목록에 없는 앱 선택**을 누른 후 8초 안에 
 - 본인이 소유한 테스트 기기에서 민감한 앱과 알림 미리보기를 닫고 사용하세요. iCTRL은 기기를 조작할 수 있는 권한을 가집니다. 원격 접근은 꺼 두세요.
 - Live는 Joyride와 같은 공개 OAuth 클라이언트 ID를 사용합니다. 승인 화면에 Codex가 표시될 수 있으며 세션 요청의 플랫폼 값은 `macos`입니다. HTTP 요청은 Skyride iOS로 식별합니다. 이 동작에 동의하지 않으면 로그인을 취소하세요. 서버 수락이나 지속적인 호환성을 보장하지 않습니다.
 - Live가 시작되면 최대 10분 동안 선택한 화면과 주변 소리가 전송됩니다. 화면 변경 감지가 늦을 수 있습니다. 비밀번호·송금·결제·계정 변경은 직접 처리하세요.
-- ChatGPT 접근 토큰은 다음 실행을 위해 저장하지 않습니다. iCTRL 연결 정보는 이 기기 키체인에 저장합니다. 로그와 페어링 파일, 인증 코드, 계정 화면을 이슈에 올리지 마세요.
+- 로그인을 유지하도록 선택한 경우에만 현재 iCTRL 연결 동안 접근 토큰을 메모리에서 재사용합니다. 잠금·연결 종료·앱 종료 시 지우며 새로고침 토큰을 보관하지 않습니다. iCTRL 페어링 정보는 이 기기 키체인에 저장합니다. 로그와 페어링 파일, 인증 코드, 계정 화면을 이슈에 올리지 마세요.
 
 ## 출처와 라이선스
 

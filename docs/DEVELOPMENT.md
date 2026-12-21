@@ -70,6 +70,17 @@ swiftc App/Stardive/*.swift Shared/Command.swift App/Device/PhoneDriver.swift Ap
 .build/verify-live
 ```
 
-`Tools/VerifyLogin.swift` and `Tools/VerifyMedia.swift` contain additional simulator harnesses for a synthetic browser callback and a local WebRTC loopback. None of these checks establishes access to the live Skydive service. Keep real authorization URLs, screen contents, credentials and device logs out of bug reports.
+`Tools/VerifyLogin.swift` exercises a synthetic browser callback. For the local WebRTC and cursor checks on an Apple silicon Mac, prepare WebRTC and boot a single iPhone simulator. The following commands use generated images, two local peers and an iCTRL fixture. They do not use an account, microphone or real screen.
+
+```sh
+fw="$PWD/.build/rtc/WebRTC.xcframework/ios-x86_64_arm64-simulator"
+xcrun --sdk iphonesimulator swiftc -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+  -target arm64-apple-ios17.0-simulator -F "$fw" -framework WebRTC -Xlinker -rpath -Xlinker "$fw" \
+  App/Stardive/*.swift Shared/Command.swift App/Device/PhoneDriver.swift App/Live/*.swift \
+  Tools/VerifyMedia.swift -o .build/verify-media
+xcrun simctl spawn booted "$PWD/.build/verify-media"
+```
+
+The focused simulator UI test is `SonkkeutRunner/Verification/testCursorGuideWithoutLogin`. It records the illustrated guide and first screen. None of these checks establishes access to the live Skydive service, a working PiP window on hardware or real iCTRL taps. Keep real authorization URLs, screen contents, credentials and device logs out of bug reports.
 
 See [NOTICE](../NOTICE) for component origins, changes and license information.

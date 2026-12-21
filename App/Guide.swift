@@ -2,11 +2,17 @@ import SwiftUI
 
 struct Guide: View {
     @ObservedObject var model: Controller
+    @State private var showCursorGuide = false
     @Environment(\.dismiss) var dismiss
 
     var body: some View {
         NavigationStack {
             List {
+                Section("화면 조작과 커서") {
+                    Text("iCTRL은 이 iPhone에서 화면을 읽고 탭과 입력을 실행하는 별도 앱이에요. 설치 도우미가 Skyride와 함께 설치해요.")
+                    Button("커서 미리 보기") { showCursorGuide = true }
+                    Text("Live 중에는 알림 센터의 Skyride 알림을 길게 눌러 음소거하거나 중지할 수 있어요. 먼저 Skyride에서 알림을 허용하세요. 음소거 중에도 화면 공유와 조작은 계속돼요.")
+                }
                 Section("iPhone에서 바로 연결") {
                     Text("1. 개발자 모드를 켜고 개발 서명한 Skyride와 iCTRL 실행기를 설치해요. Mac에서 Xcode로 개발자 디스크 이미지(DDI)를 준비해요.")
                     Text("2. iCTRLUITests-Runner를 열고 알림을 허용해요. 기기 내부 연결만 사용해요. 원격 접근은 꺼 두세요.")
@@ -75,6 +81,7 @@ struct Guide: View {
                     }
                 }
             }.navigationTitle("사용 방법").navigationBarTitleDisplayMode(.inline)
+                .sheet(isPresented: $showCursorGuide) { CursorGuide() }
                 .toolbar { Button("닫기") { dismiss() } }
         }
     }

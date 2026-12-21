@@ -66,12 +66,13 @@ final class LivePeer: NSObject, RTCDataChannelDelegate {
     private static func empty() -> RTCMediaConstraints {
         RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
     }
-    func microphone(_ active: Bool) {
+    func microphone(_ active: Bool, muted: Bool = false) {
         guard !stopped && mic != nil else { return }
+        // Keep remote speech audible when the user silences their outgoing track.
+        mic?.isEnabled = active && !muted
         #if os(iOS)
         RTCAudioSession.sharedInstance().isAudioEnabled = active
         #endif
-        mic?.isEnabled = active
     }
 
     func description(offer: Bool) async throws -> String {
@@ -100,10 +101,11 @@ final class LivePeer: NSObject, RTCDataChannelDelegate {
     }
 
     /// Frames are supplied only after session.created and a final local app check.
-    func transmit(_ data: Data, stamp: Int64) async throws {
+    func transmit(_ data: Data, stamp: Int64, allowed: () -> Bool = { true }) async throws {
         for _ in 0..<(encodedStamp == nil ? 70 : 20) {
             try Task.checkCancellation()
             if encodedStamp == stamp { return }
+            guard allowed() else { return }
             _ = try frame(data, stamp: stamp)
             try await Task.sleep(for: .milliseconds(100))
         }

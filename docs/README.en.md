@@ -2,7 +2,7 @@
 
 [한국어](../README.md) · [Build from source](DEVELOPMENT.md) · [License](../LICENSE)
 
-Skyride 0.3 is an experimental Korean voice and text controller for iOS 17 and later. It pairs with the [iCTRL UI test runner](https://github.com/OpenMinis/iCTRL) on the same iPhone. The runner reads the current app’s UI and performs taps, typing and vertical scrolling. After setup, you can disconnect the computer.
+Skyride 0.4 is an experimental Korean voice and text controller for iOS 17 and later. It pairs with the [iCTRL UI test runner](https://github.com/OpenMinis/iCTRL) on the same iPhone. The runner reads the current app’s UI and performs taps, typing and vertical scrolling. After setup, you can disconnect the computer.
 
 > [!IMPORTANT]
 > **Live access to Skydive is unverified.** We built the iOS app and tested local media and protocol handling with simulated inputs. Physical device pairing, ChatGPT sign-in, server acceptance and live voice control on a phone still need testing. [OpenAI documents Skydive for macOS and Windows](https://learn.chatgpt.com/docs/features/skydive). Skyride is an independent project.
@@ -24,6 +24,8 @@ To refresh, double-click **Install.command** at the top level of the same checko
 
 The Mac path skips SideStore, forking and manual IPA downloads. Signing with a real team and installation on a physical device still need verification.
 
+For an update, run `git -C skyride pull --ff-only && ./skyride/Install.command` from the same parent directory and select the same signing team.
+
 ## Can I install it from my phone?
 
 The first [SideStore installation](https://docs.sidestore.io/docs/installation/prerequisites) needs a computer and USB. If you already have SideStore, Developer Mode and a way to mount the Developer Disk Image (DDI), you can build and install using Safari, GitHub Actions and SideStore. Use a test phone you own. The runner can see and operate other apps.
@@ -42,7 +44,13 @@ The UI and command vocabulary are in Korean. On a phone set to Korean, open the 
 
 Choose a non-sensitive app, tap **ChatGPT 로그인 및 실시간 연결** and review the sharing prompt. Like [Joyride](https://github.com/fundotinc/joyride), this experimental integration uses a public OAuth client ID. Consent may show Codex. The session request declares `macos` and the HTTP user agent identifies Skyride on iOS. Cancel if you do not agree. The service can decline access.
 
-If accepted, Live sends screen images and microphone audio to OpenAI for up to ten minutes. Hide notifications and avoid passwords, financial activity and private messages. Detection of app changes can lag. Return to Skyride or tap **실시간 공유 중지** to stop sharing. Tap **연결 종료** to disconnect and **Stop Server** in the iCTRL notification to stop the runner. A dispatched action may still finish.
+Choose one-time login or reuse in memory for this iCTRL connection only. If accepted, Live sends screen images and microphone audio to OpenAI for up to ten minutes. Hide notifications and avoid passwords, financial activity and private messages. Detection of app changes can lag. Return to Skyride or tap **공유 중지** to stop sharing. Tap **연결 종료** to disconnect and **Stop Server** in the iCTRL notification to stop the runner. A dispatched action may still finish.
+
+## Cursor and controls
+
+Open **커서 미리 보기** for an offline example. Before Live, **커서 작은 창** opts in to an experimental Picture in Picture preview on supported devices. It shows the shared video in a separate window. An arrow marks the requested position, a solid ring marks the tap coordinates reported by iCTRL and a dashed ring estimates the element center. Move the window away from controls. It may appear in the screen capture. The real PiP window still needs device verification. When you return, a diagram shows up to five recent tap positions without retaining images.
+
+Allow **알림 센터에서 음소거·중지 사용** to enable local notification controls. Long-press the Skyride notification to mute, unmute or stop. Muting disables outgoing voice while screen sharing and control continue.
 
 Skyride keeps the local pairing in the device keychain. It does not save the ChatGPT access token for reuse after restart. Never post pairing files, authorization URLs, tokens, signing keys or unredacted logs in issues.
 

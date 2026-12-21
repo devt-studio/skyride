@@ -2,6 +2,31 @@
 import XCTest
 
 final class Verification: XCTestCase {
+    @MainActor
+    func testCursorGuideWithoutLogin() {
+        continueAfterFailure = false
+        let client = XCUIApplication()
+        client.launch()
+        let preview = client.buttons["cursor-guide"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 8))
+        func capture(_ name: String) {
+            let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            image.name = name
+            image.lifetime = .keepAlways
+            add(image)
+        }
+        capture("Skyride-Home")
+        preview.tap()
+        for i in 0..<2 {
+            let image = client.images["cursor-frame-\(i)"]
+            XCTAssertTrue(image.waitForExistence(timeout: 6))
+            XCTAssertTrue(image.isHittable)
+        }
+        capture("Skyride-Cursor")
+        client.buttons["close-cursor"].tap()
+        XCTAssertTrue(client.buttons["pair"].waitForExistence(timeout: 3))
+    }
+
     func testCommands() {
         XCTAssertEqual(Order.parse("설정에서 일반 눌러 줘", selected: .notes), Order(target: .settings, action: .tap("일반")))
         XCTAssertEqual(Order.parse("오늘 할 일 입력", selected: .notes)?.action, .type("오늘 할 일"))

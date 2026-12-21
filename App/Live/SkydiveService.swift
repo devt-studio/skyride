@@ -22,7 +22,12 @@ final class DirectHTTPS: NSObject, URLSessionTaskDelegate {
         guard let http = response as? HTTPURLResponse else { throw ControlIssue("서버 응답을 확인할 수 없어요.") }
         switch http.statusCode {
         case 200..<300: break
-        case 401, 403: throw ControlIssue("로그인 또는 Skydive 접근 권한이 거부됐어요. 세션을 시작하지 않았어요.")
+        case 401, 403: throw LiveIssue.access
+        case 400, 429:
+            if body.count <= 8192, let fields = try? JSONDecoder().decode(JSONValue.self, from: body),
+               let reason = LiveIssue.classify(fields) { throw reason }
+            if http.statusCode == 429 { throw LiveIssue.busy }
+            throw ControlIssue("서버가 요청 형식을 수락하지 않았어요. 로그인 또는 비공식 세션과 호환되지 않을 수 있어요.")
         default: throw ControlIssue("서버가 요청을 수락하지 않았어요. HTTP \(http.statusCode)")
         }
         guard body.count <= limit, let object = try? JSONDecoder().decode(Fields.self, from: body) else {
@@ -95,7 +100,7 @@ enum SkydiveService {
         request.setValue("Bearer " + bearer.token, forHTTPHeaderField: "Authorization")
         if let workspace = bearer.workspace { request.setValue(workspace, forHTTPHeaderField:"ChatGPT-Account-Id") }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Skyride-iOS/0.3", forHTTPHeaderField: "User-Agent")
+        request.setValue("Skyride-iOS/0.4", forHTTPHeaderField: "User-Agent")
         request.httpBody = try JSONEncoder().encode(offer(sdp))
         return try parse(await DirectHTTPS.request(request))
     }

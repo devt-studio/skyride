@@ -6,7 +6,7 @@ final class Controller: ObservableObject {
     enum State { case offline, connecting, connected }
     @Published var state = State.offline
     @Published var target = Destination.settings {
-        didSet { if oldValue != target { items = []; result = ""; proposal = nil } }
+        didSet { if oldValue != target { items = []; result = ""; proposal = nil; taps = []; outcome = "" } }
     }
     @Published private(set) var items = [String]()
     @Published var draft = ""
@@ -18,23 +18,96 @@ final class Controller: ObservableObject {
     @Published var saved = Pairing.load() != nil
     @Published private(set) var viaPhone = false
     @Published private(set) var live = false
+    @Published private(set) var stage = SkydiveCall.Stage.login
+    @Published private(set) var muted = false
+    @Published private(set) var notices = false
+    @Published private(set) var deadline: Date?
+    @Published private(set) var hasLogin = false
+    @Published private(set) var outcome = ""
+    @Published var showCursor = false
+    @Published private(set) var previewFailed = false
+    @Published private(set) var taps: [CursorMark] = []
+    let preview = CallPreview()
+    func clearTaps() { taps = [] }
+    private func rememberTap(_ mark: CursorMark) {
+        taps = Array((taps + [mark]).suffix(5))
+    }
+    private let controls = LiveControls()
+    private var grant: LiveGrant?
+    private var connectionEnd: ContinuousClock.Instant?
     private var call: SkydiveCall?
     func returnedToApp() { call?.returnedToApp() }
-    func startLive() {
+    func forgetLogin() { grant = nil; hasLogin = false }
+    func interrupted() {
+        if live { call?.stop("오디오 사용이 중단되어 화면과 음성 공유를 끝냈어요.", true) }
+    }
+    func enableNotices() async {
+        notices = await controls.permitted(request: true)
+        if !notices { report("설정에서 Skyride 알림과 알림 센터를 허용해 주세요.", failed: true) }
+    }
+    func mute(_ value: Bool) {
+        guard let call, live else { return }
+        call.setMuted(value)
+        muted = value
+        refreshControls()
+    }
+    private func refreshControls() {
+        guard notices, live, stage == .sharing || stage == .paused else { return }
+        controls.display(muted: muted, paused: stage == .paused) { [weak self] value in
+            if let value { self?.mute(value) } else { self?.call?.stop() }
+        }
+    }
+    func startLive(keepLogin: Bool = false) {
+        if state == .offline && saved {
+            connect(thenStart: true, keepLogin: keepLogin)
+            return
+        }
         guard let phone, state == .connected, !running, !listening, !live else { return }
+        guard let connectionEnd, ContinuousClock.now < connectionEnd else { finish(); return }
+        guard UIApplication.shared.applicationState == .active else {
+            report("앱으로 돌아와 다시 시작해 주세요.", failed: true)
+            return
+        }
         cancel()
         let connection = SkydiveCall(driver: phone, target: target)
         call = connection
+        taps = []
+        previewFailed = false
+        if showCursor {
+            connection.preview = preview
+            connection.previewUnavailable = { [weak self] in self?.previewFailed = true }
+        }
+        connection.onTap = { [weak self] mark in self?.rememberTap(mark) }
+        stage = .login
+        muted = false
+        outcome = ""
         running = true
         live = true
-        connection.show = { [weak self] in self?.report($0, failed: false) }
-        connection.ended = { [weak self] line, failed in
-            self?.live = false
-            self?.call = nil
-            self?.running = false
-            self?.report(line, failed: failed)
+        connection.changed = { [weak self] stage in
+            self?.stage = stage
+            self?.refreshControls()
         }
-        connection.begin()
+        connection.forgetLogin = { [weak self] in self?.forgetLogin() }
+        if keepLogin {
+            connection.authorized = { [weak self] grant in
+                self?.grant = grant
+                self?.hasLogin = true
+            }
+        }
+        connection.show = { [weak self] in self?.report($0, failed: false) }
+        connection.ended = { [weak self, weak connection] line, failed in
+            guard let self, let connection, self.call === connection else { return }
+            self.controls.dismiss()
+            self.live = false
+            self.call = nil
+            self.running = false
+            self.muted = false
+            if connection.actions + connection.skipped > 0 {
+                self.outcome = "실행한 조작 \(connection.actions)회 · 건너뛰거나 거절한 명령 \(connection.skipped)개"
+            }
+            self.report(line, failed: failed)
+        }
+        connection.begin(grant: grant)
     }
     @Published var useAI = false
     @Published var includeImage = false
@@ -55,6 +128,10 @@ final class Controller: ObservableObject {
     private var pending: CheckedContinuation<Packet, Error>?
 
     init() {
+        Task { [weak self] in
+            guard let self else { return }
+            self.notices = await self.controls.permitted()
+        }
         voice.onPartial = { [weak self] in self?.partial = $0 }
         voice.onText = { [weak self] in self?.submit($0) }
         voice.onFailure = { [weak self] line in
@@ -84,8 +161,9 @@ final class Controller: ObservableObject {
         link.send(.hello(token))
     }
 
-    func connect() {
+    func connect(thenStart: Bool = false, keepLogin: Bool = false) {
         guard state == .offline else { return }
+        let selected = target
         let id = UUID()
         generation = id
         state = .connecting
@@ -107,11 +185,17 @@ final class Controller: ObservableObject {
                 self.phone = phone
                 self.viaPhone = true
                 self.state = .connected
+                self.deadline = Date().addingTimeInterval(600)
+                self.connectionEnd = .now.advanced(by: .seconds(600))
                 self.report("이 iPhone에 연결됐어요. 10분 동안 사용할 수 있어요.", failed: false)
                 self.expiry = Task { [weak self] in
                     try? await Task.sleep(for: .seconds(600))
-                    if !Task.isCancelled { self?.finish() }
+                    if !Task.isCancelled {
+                        self?.finish()
+                        self?.report("10분이 지나 연결과 공유를 종료했어요.", failed: false)
+                    }
                 }
+                if thenStart && selected == self.target { self.startLive(keepLogin: keepLogin) }
             } catch {
                 guard self.generation == id else { return }
                 self.state = .offline
@@ -142,6 +226,12 @@ final class Controller: ObservableObject {
     func finish() {
         expiry?.cancel()
         cancel()
+        forgetLogin()
+        deadline = nil
+        connectionEnd = nil
+        taps = []
+        previewFailed = false
+        showCursor = false
         channel?.send(.finish)
         phone = nil
         viaPhone = false
@@ -247,12 +337,16 @@ final class Controller: ObservableObject {
         proposal = nil
         candidate = nil
         proposedScreen = []
+        outcome = ""
         complete()
         report("중지했어요. 이미 시작한 동작은 완료될 수 있어요.", failed: false)
     }
 
     private func begin(_ orders: [Order], goal: String? = nil, recheck: [String]? = nil, recognizeText: Bool = false) {
         guard state == .connected, !running, orders.allSatisfy(\.isAllowed) else { return }
+        taps = []
+        outcome = ""
+        previewFailed = false
         let id = UUID()
         generation = id
         target = orders.first?.target ?? target
@@ -304,7 +398,13 @@ final class Controller: ObservableObject {
     private func request(_ order: Order, activate: Bool) async throws -> Packet {
         try Task.checkCancellation()
         let answer: Packet
-        if let phone { answer = try await phone.perform(order, activate: activate) }
+        if let phone {
+            let id = generation
+            answer = try await phone.perform(order, activate: activate) { [weak self] mark in
+                guard let self, self.generation == id, !self.live else { return }
+                self.rememberTap(mark)
+            }
+        }
         else if let channel {
             answer = try await withCheckedThrowingContinuation { continuation in
                 pending = continuation
