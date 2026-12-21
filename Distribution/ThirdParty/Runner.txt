@@ -1,0 +1,6 @@
+iCTRLUITests-Runner.ipa is the unmodified v1.98.16 release from OpenMinis/iCTRL.
+https://github.com/OpenMinis/iCTRL/releases/tag/v1.98.16
+SHA-256 67450de1524837b137b1ba0175ed16c8850b951ef0127c7c765aa8f3c4702652
+The sign-ipa.sh helper is from Scripts/sign-ipa.sh in OpenMinis/iCTRL as
+vendored by Stardive at iCTRL commit bd053710b614963fe9dfd50862b596ec791bc7f6.
+Apache License 2.0. See iCTRL-LICENSE.txt and iCTRL-NOTICE.md.

@@ -1,0 +1,14 @@
+Skyride includes six Swift source files from Core/RunnerClient of Stardive
+by Daniel Ou, Apache License 2.0, revision 9b6167355567ea8e61b223c3ab4e98c788dea256.
+https://github.com/DanielOu1208/stardive
+RunnerClient.swift was modified to require IPv4 loopback and to refuse HTTP redirects.
+Stardive's original NOTICE and LICENSE are included. The iCTRL server mentioned in
+the original NOTICE is a separate, independently installed product. No iCTRL server
+code is embedded in this app. The concept of window validation and voice sessions
+is informed by fun.inc's Joyride for Android, https://github.com/fundotinc/joyride.
+
+Skyride's live media path is adapted in part from the MIT-licensed Joyride
+Skydive protocol, in particular the H.264 timing marker. Revision
+27703b048144f9b1b42c33e188bd7b03239a4fcb, Thomas Dimson and contributors.
+It uses the WebRTC M159 framework packaged by stasel/WebRTC (159.0.0).
+See Joyride-License.txt and WebRTC-License.txt.

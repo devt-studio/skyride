@@ -1,0 +1,68 @@
+<p align="center">
+  <img src="App/Assets.xcassets/AppIcon.appiconset/Icon.png" width="86" alt="Skyride">
+</p>
+
+<h1 align="center">Skyride</h1>
+<p align="center">한국어로 iPhone 앱의 화면을 읽고, 항목을 누르고, 글자를 입력하는 실험용 앱</p>
+<p align="center"><a href="docs/INSTALL.ko.md">설치 안내</a> · <a href="docs/README.en.md">English</a> · <a href="docs/DEVELOPMENT.md">Build &amp; tests</a> · <a href="LICENSE">License</a></p>
+
+**0.3 실험판 · iOS 17 이상 · 개발자 모드 필요**
+
+Skyride는 [Joyride](https://github.com/fundotinc/joyride)의 실시간 음성 조작 방식을 iPhone에 적용하는 오픈 소스 프로젝트입니다. [iCTRL](https://github.com/OpenMinis/iCTRL)의 UI 테스트 실행기가 화면을 읽고 터치를 수행합니다. 연결 후에는 Mac을 계속 연결해 두지 않아도 됩니다.
+
+> [!IMPORTANT]
+> **실제 Skydive 연결은 아직 검증하지 못했습니다.** iPhone용 빌드와 시뮬레이터의 로컬 WebRTC 영상·명령 교환을 확인했습니다. 실기기 설치, ChatGPT 로그인, 서버의 세션 수락, 마이크로 명령해 앱을 제어하는 전 과정은 미검증입니다. [OpenAI 공식 Skydive 안내](https://learn.chatgpt.com/docs/features/skydive)는 Mac과 Windows를 대상으로 합니다. 이 프로젝트는 비공식입니다.
+
+## iPhone만으로 설치할 수 있나요?
+
+| 지금 상태 | 할 일 |
+|---|---|
+| 아무 설정도 안 한 iPhone | [SideStore 최초 설정](https://docs.sidestore.io/docs/installation/install)에는 컴퓨터와 USB 케이블이 필요합니다. |
+| 이미 SideStore와 개발자 디스크 이미지(DDI)가 준비됨 | iPhone에서 [설치 파일 만들기](docs/INSTALL.ko.md#build) → 파일 앱에서 압축 풀기 → SideStore에서 두 IPA를 각각 설치합니다. |
+| Mac과 Xcode가 있음 | [로컬 빌드](docs/DEVELOPMENT.md)로 같은 설치 묶음을 만들 수 있습니다. |
+| 설치 후 재부팅함 | DDI를 다시 마운트하고 실행기를 여세요. [재시동 안내](docs/INSTALL.ko.md#reboot)를 참고하세요. |
+
+**[설치 안내 열기 →](docs/INSTALL.ko.md)**
+
+GitHub의 **Code → Download ZIP**에는 소스만 들어 있습니다. 설치할 파일은 `iCTRLUITests-Runner.ipa`와 `Skyride.ipa` 두 개입니다. 두 파일 모두 설치할 사람의 개발 서명이 필요합니다.
+
+## 첫 실행
+
+<img src="docs/skyride-home.png" alt="Skyride 첫 화면. 이 iPhone의 iCTRL 연결 버튼이 보입니다." align="right" width="212">
+
+1. 홈 화면에서 **iCTRLUITests-Runner**를 열고 알림을 허용합니다. 준비 알림에서 **This device only**를 확인합니다.
+2. Skyride에서 **이 iPhone의 iCTRL 연결**을 누릅니다. 방금 요청한 Skyride 페어링 알림만 길게 눌러 승인합니다.
+3. 설정 앱 첫 화면을 열었다가 Skyride로 돌아옵니다. **기기 내 명령**에 `설정 열고 일반 눌러`를 입력합니다. 기기 언어가 한국어일 때 설정의 ‘일반’ 화면이 열리는지 확인합니다.
+4. 실시간 연결을 시험할 때는 앱을 선택하고 **ChatGPT 로그인 및 실시간 연결**을 누릅니다. 아래 주의 사항을 확인하고 직접 승인합니다.
+
+**멈추려면** 실시간 공유 중 Skyride로 돌아오거나 **실시간 공유 중지**를 누릅니다. **연결 종료** 후 iCTRL 알림에서 **Stop Server**까지 눌러 실행기를 끄세요. 이미 보낸 입력은 완료될 수 있습니다.
+
+<br clear="right">
+
+## 두 가지 사용 방식
+
+**Skydive Live**는 선택한 앱의 화면과 마이크 음성을 OpenAI로 보내고, 수신한 명령을 화면의 항목과 대조합니다. 이름으로 식별할 수 있는 탭, 수직 스크롤, 일반 입력란을 다룹니다. 다른 앱으로 전환하거나 보안 입력란을 감지하면 작업을 중지합니다. 프레임 속도는 iCTRL의 화면 조회 속도에 따라 달라집니다.
+
+**기기 내 명령**은 ChatGPT 로그인이 필요 없습니다. 글자로 입력하거나 음성 명령을 켜고 ‘스카이라이드’로 시작하세요. 한 앱에서 최대 다섯 동작을 이어서 요청할 수 있습니다.
+
+| 입력 예시 | 동작 |
+|---|---|
+| `화면 읽기` | 현재 화면의 접근성 이름을 읽습니다. |
+| `일반 누르고 정보 눌러` | 해당 이름과 일치하는 항목을 순서대로 찾습니다. |
+| `아래로 스크롤` | 현재 목록을 내립니다. |
+| `서울역 검색` | 검색란에 ‘서울역’을 적습니다. 제출은 직접 합니다. |
+| `“주말 계획” 입력` | 일반 입력란이 하나 보일 때 글자를 넣습니다. |
+| `스카이라이드 멈춰` | 기본 음성 듣기와 대기 중인 작업을 중지합니다. |
+
+iCTRL에 연결하면 **목록에 없는 앱 선택**을 누른 후 8초 안에 다른 앱을 열어 둘 수 있습니다. Skyride로 돌아와 식별자를 확인하세요. **화면 글자 읽기**는 사용 방법에서 켤 수 있습니다. 일부 기기에서는 한국어 Apple Intelligence로 화면 탐색 제안을 받을 수 있습니다.
+
+## 로그인과 개인정보
+
+- 본인이 소유한 테스트 기기에서 민감한 앱과 알림 미리보기를 닫고 사용하세요. iCTRL은 기기를 조작할 수 있는 권한을 가집니다. 원격 접근은 꺼 두세요.
+- Live는 Joyride와 같은 공개 OAuth 클라이언트 ID를 사용합니다. 승인 화면에 Codex가 표시될 수 있으며 세션 요청의 플랫폼 값은 `macos`입니다. HTTP 요청은 Skyride iOS로 식별합니다. 이 동작에 동의하지 않으면 로그인을 취소하세요. 서버 수락이나 지속적인 호환성을 보장하지 않습니다.
+- Live가 시작되면 최대 10분 동안 선택한 화면과 주변 소리가 전송됩니다. 화면 변경 감지가 늦을 수 있습니다. 비밀번호·송금·결제·계정 변경은 직접 처리하세요.
+- ChatGPT 접근 토큰은 다음 실행을 위해 저장하지 않습니다. iCTRL 연결 정보는 이 기기 키체인에 저장합니다. 로그와 페어링 파일, 인증 코드, 계정 화면을 이슈에 올리지 마세요.
+
+## 출처와 라이선스
+
+Skyride의 새 코드는 [Apache-2.0](LICENSE)으로 공개합니다. [Stardive](https://github.com/DanielOu1208/stardive)의 iCTRL 클라이언트, [Joyride](https://github.com/fundotinc/joyride)의 실시간 프로토콜, [iCTRL](https://github.com/OpenMinis/iCTRL)과 [WebRTC](https://github.com/stasel/WebRTC)의 원본 고지와 조건은 [NOTICE](NOTICE)에서 확인할 수 있습니다.

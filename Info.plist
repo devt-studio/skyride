@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleDisplayName</key><string>Skyride</string>
+<key>CFBundleURLTypes</key><array><dict>
+<key>CFBundleURLName</key><string>ai.devt.sonkkeut.return</string>
+<key>CFBundleURLSchemes</key><array><string>skyride</string></array>
+</dict></array>
+<key>CFBundleDevelopmentRegion</key><string>ko</string>
+<key>NSMicrophoneUsageDescription</key><string>기본 듣기는 기기에서 처리해요. Skydive 실시간 공유를 따로 시작하면 마이크 음성과 화면이 OpenAI로 전송돼요. 최대 10분 동안 다른 앱에서도 작동해요.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>기본 음성 명령을 이 iPhone에서 글자로 바꿔요.</string>
+<key>UIBackgroundModes</key><array><string>audio</string></array>
+<key>UILaunchScreen</key><dict/>
+<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+</dict></plist>

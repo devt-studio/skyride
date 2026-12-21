@@ -1,0 +1,29 @@
+Skyride
+Copyright 2026 Skyride contributors
+
+Original Skyride code is provided under Apache License 2.0. The following
+components retain their own copyright notices and license terms.
+
+Stardive, Copyright 2026 Daniel Ou, Apache License 2.0
+https://github.com/DanielOu1208/stardive
+Core/RunnerClient at 9b6167355567ea8e61b223c3ab4e98c788dea256.
+See App/Stardive/Attribution.txt, Stardive-License.txt and Stardive-Notice.txt.
+The runner client restricts connections to loopback and blocks redirects.
+
+Joyride, Copyright 2026 Thomas Dimson and contributors, MIT
+https://github.com/fundotinc/joyride
+Revision 27703b048144f9b1b42c33e188bd7b03239a4fcb.
+App/Live adapts the browser flow, session protocol and H.264 timing marker.
+See App/Live/Joyride-License.txt.
+
+iCTRL, Copyright OpenMinis/iCTRL authors, Apache License 2.0
+https://github.com/OpenMinis/iCTRL
+The kit uses a separate prebuilt runner and the upstream signing helper.
+See Distribution/ThirdParty/Runner.txt, iCTRL-LICENSE.txt and iCTRL-NOTICE.md.
+
+WebRTC, Copyright 2011 The WebRTC project authors, BSD 3-Clause
+https://github.com/stasel/WebRTC/releases/tag/159.0.0
+The build downloads M159. See App/Live/WebRTC-License.txt.
+
+The kit includes third-party licensing materials in ThirdParty/.
+No affiliation with or endorsement by these projects or OpenAI is implied.
