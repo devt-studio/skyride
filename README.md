@@ -13,16 +13,32 @@ Skyride는 [Joyride](https://github.com/fundotinc/joyride)의 실시간 음성 �
 > [!IMPORTANT]
 > **실제 Skydive 연결은 아직 검증하지 못했습니다.** iPhone용 빌드와 시뮬레이터의 로컬 WebRTC 영상·명령 교환을 확인했습니다. 실기기 설치, ChatGPT 로그인, 서버의 세션 수락, 마이크로 명령해 앱을 제어하는 전 과정은 미검증입니다. [OpenAI 공식 Skydive 안내](https://learn.chatgpt.com/docs/features/skydive)는 Mac과 Windows를 대상으로 합니다. 이 프로젝트는 비공식입니다.
 
+## Mac에서 한 줄로 설치하기
+
+**Mac에 Xcode 27 이상을 설치하고 Xcode에 Apple 계정으로 로그인하세요.** 본인 소유의 iPhone을 USB로 연결하고 잠금을 푼 뒤, 처음 설치할 때 터미널에 아래 한 줄을 붙여 넣으세요.
+
+```sh
+git clone --depth 1 https://github.com/devt-studio/skyride.git && ./skyride/Install.command
+```
+
+1. Mac 신뢰와 [개발자 모드](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)를 승인합니다. 도우미가 기다리고 있다면 준비가 끝났을 때 Return을 누르세요.
+2. 표시된 기기와 개발 팀을 확인하고 `y`를 입력하세요. Xcode가 필요한 기기 등록과 개발 서명을 진행합니다. 도우미는 개발자 디스크 이미지(DDI)를 준비하고 Skyride와 iCTRL 실행기를 빌드 또는 다운로드해 설치합니다.
+3. iPhone에서 실행기 알림을 허용하고 **This device only**를 확인한 뒤 Mac에서 Return을 누르세요. Skyride가 열리면 **이 iPhone의 iCTRL 연결**을 누르고 직접 요청한 페어링만 승인하세요.
+
+**다음부터는** 받은 `skyride` 폴더의 **Install.command**를 더블클릭하면 같은 버전으로 다시 설치할 수 있습니다. 평소에는 iPhone에서 두 앱을 열면 됩니다. 이 경로에는 SideStore, GitHub 포크, 별도 IPA 준비가 필요 없습니다.
+
+[서명·갱신과 문제 해결](docs/INSTALL.ko.md#quick) · [도우미 코드 확인](Tools/install_device.py)
+
 ## iPhone만으로 설치할 수 있나요?
 
 | 지금 상태 | 할 일 |
 |---|---|
-| 아무 설정도 안 한 iPhone | [SideStore 최초 설정](https://docs.sidestore.io/docs/installation/install)에는 컴퓨터와 USB 케이블이 필요합니다. |
+| 아무 설정도 안 한 iPhone | Mac에서는 위 한 줄을 사용하세요. [SideStore 최초 설정](https://docs.sidestore.io/docs/installation/install)에도 컴퓨터와 USB 케이블이 필요합니다. |
 | 이미 SideStore와 개발자 디스크 이미지(DDI)가 준비됨 | iPhone에서 [설치 파일 만들기](docs/INSTALL.ko.md#build) → 파일 앱에서 압축 풀기 → SideStore에서 두 IPA를 각각 설치합니다. |
-| Mac과 Xcode가 있음 | [로컬 빌드](docs/DEVELOPMENT.md)로 같은 설치 묶음을 만들 수 있습니다. |
+| 다른 기기에 설치할 IPA가 필요함 | [로컬 빌드](docs/DEVELOPMENT.md)로 설치 묶음을 만들 수 있습니다. |
 | 설치 후 재부팅함 | DDI를 다시 마운트하고 실행기를 여세요. [재시동 안내](docs/INSTALL.ko.md#reboot)를 참고하세요. |
 
-**[설치 안내 열기 →](docs/INSTALL.ko.md)**
+**[SideStore 설치 안내 열기 →](docs/INSTALL.ko.md#build)**
 
 GitHub의 **Code → Download ZIP**에는 소스만 들어 있습니다. 설치할 파일은 `iCTRLUITests-Runner.ipa`와 `Skyride.ipa` 두 개입니다. 두 파일 모두 설치할 사람의 개발 서명이 필요합니다.
 

@@ -2,9 +2,31 @@
 
 [처음으로](../README.md) · [English](README.en.md) · [Mac에서 빌드](DEVELOPMENT.md)
 
-**처음 설정하는 iPhone에는 컴퓨터와 USB 케이블이 필요합니다.** 이미 SideStore가 있고 개발자 디스크 이미지(DDI)를 마운트할 수 있다면, 아래 1단계부터 iPhone에서 진행할 수 있습니다. 두 앱의 개발 서명과 실행기 준비가 끝나면 사용 중에는 Mac 연결이 필요하지 않습니다.
+**처음 설정하는 iPhone에는 컴퓨터와 USB 케이블이 필요합니다.** Mac과 Xcode를 쓸 수 있으면 아래 한 줄로 시작하세요. 이미 SideStore가 있고 개발자 디스크 이미지(DDI)를 마운트할 수 있다면 [iPhone에서 설치](#build)로 이동하세요. 두 앱의 개발 서명과 실행기 준비가 끝나면 사용 중에는 Mac 연결이 필요하지 않습니다.
 
 이 안내는 iOS 17 이상인 본인 소유 테스트 기기를 기준으로 합니다. 실제 기기와 ChatGPT 계정에서 처음부터 끝까지 검증하지 못한 실험판입니다. UI 테스트 실행기는 다른 앱의 화면과 입력을 다룰 수 있으니 개인 계정과 중요한 자료가 없는 기기를 권합니다.
+
+<a id="quick"></a>
+## Mac에서 한 줄로 설치하기
+
+Mac에서 Xcode 27 이상을 한 번 실행하고 iOS 개발 구성 요소를 설치하세요. Xcode의 **Settings → Accounts**에서 본인 Apple 계정으로 로그인합니다. iPhone을 USB로 연결하고 잠금을 푼 뒤 터미널에서 실행하세요.
+
+```sh
+git clone --depth 1 https://github.com/devt-studio/skyride.git && ./skyride/Install.command
+```
+
+이미 저장소를 받은 경우에는 그 폴더의 **Install.command**를 더블클릭하거나 그 안에서 `./Install.command`를 실행하세요. 기존 폴더의 파일을 덮어쓰지 않도록 처음 한 줄은 `skyride` 폴더가 없는 위치에서만 실행됩니다.
+
+1. **iPhone에서 신뢰와 개발자 모드 승인**을 마치세요. 재시동했다면 잠금을 풀고 Mac에서 Return을 눌러 다시 찾습니다. 개발자 모드가 보이지 않으면 [Apple의 안내](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)에 따라 Xcode에서 기기를 페어링하세요.
+2. **기기와 개발 팀**을 확인하세요. USB로 연결된 기기나 팀이 여러 개면 번호로 선택합니다. 팀이 표시되지 않으면 Xcode의 해당 계정에서 **Manage Certificates → + → Apple Development**로 개발 인증서를 준비한 뒤 Return을 누르세요. Apple 계정 암호는 터미널에 입력하지 마세요.
+3. **`y`를 입력하면** Xcode가 필요에 따라 기기와 앱 ID를 등록하고 인증서와 개발 프로필을 만들거나 갱신합니다. 도우미는 DDI 마운트, 의존성 검증, 두 앱의 개발 서명, 설치와 실행을 차례로 진행합니다. 기존에 같은 ID로 설치된 앱이 업데이트될 수 있습니다.
+4. iPhone에서 iCTRL 실행기의 권한을 확인하고 알림을 허용합니다. **iCTRL Server Ready → This device only**를 확인한 뒤 터미널에서 Return을 누르세요. Skyride에서 **이 iPhone의 iCTRL 연결**을 누르고 방금 요청한 페어링을 알림에서 승인합니다. 이제 [실시간 연결](#live)로 넘어가세요.
+
+**설치 후**에는 케이블을 뽑아도 됩니다. 재시동했다면 [DDI를 다시 마운트](#reboot)하고 두 앱을 엽니다. [무료 개발 계정](https://developer.apple.com/help/account/basics/about-your-developer-account)은 기기당 앱 3개, 개발 프로필 7일 제한이 있습니다. 이 방식은 앱 두 자리를 사용합니다. 서명 갱신은 같은 팀으로 **Install.command**를 다시 실행하세요. 무료 팀을 포함한 실제 서명과 설치 성공 여부는 아직 실기기에서 확인하지 못했습니다.
+
+**문제가 생기면** Xcode가 iPhone을 준비 완료로 표시하는지, 선택한 개발 팀에 기기 등록 권한이 있는지, 앱과 App ID 한도를 넘지 않았는지 확인하세요. 아래 SideStore 방식은 별도 설치 경로입니다. 기존 SideStore 설치와 한 줄 설치는 앱 ID가 다를 수 있습니다.
+
+## 대안으로 SideStore 이용하기
 
 | 필요한 것 | 역할 |
 |---|---|
@@ -65,6 +87,7 @@ Windows나 Linux에서 SideStore 설치를 완료해도 DDI가 준비됐다는 �
 3. Skyride에서 **이 iPhone의 iCTRL 연결**을 누르고, 곧바로 표시되는 본인의 요청을 길게 눌러 **Allow**를 선택하세요. 다른 요청은 거절하세요.
 4. **iPhone 연결됨**이 보이면 설정 앱 첫 화면을 열었다가 Skyride로 돌아옵니다. `설정 열고 일반 눌러`로 기기 내 조작을 먼저 시험하세요. 이 검사는 한국어 설정 화면을 기준으로 합니다.
 
+<a id="live"></a>
 ## 6. Skydive Live 사용하기
 
 **실제 서버 접속은 미검증입니다.** [OpenAI의 공식 지원 환경](https://learn.chatgpt.com/docs/features/skydive)은 데스크톱입니다. 이 실험판은 Joyride처럼 공개 OAuth 클라이언트 ID를 사용하므로 Codex라는 이름으로 권한을 요청할 수 있고, 서버에는 세션 플랫폼을 macOS로 표시합니다. 해당 동작을 원하지 않으면 취소하세요.

@@ -2,6 +2,16 @@
 
 [한국어 설치 안내](INSTALL.ko.md) · [English setup](README.en.md) · [Project overview](../README.md)
 
+## Device installer
+
+For direct installation follow [the Mac instructions](README.en.md#install-from-a-mac-in-one-line). From an existing checkout, run `./Install.command`. The source checkout's launcher and the IPA kit's older `Distribution/Install.command` have different signing requirements.
+
+The [source installer](../Tools/install_device.py) selects a paired USB iPhone and derives team IDs from the public portion of local Apple Development certificates. It asks for confirmation before mounting the DDI, allowing Xcode to register the device or update provisioning, or installing apps. Avoid approving a team you do not administer.
+
+The installer uses a stable team-specific identifier suffix and `build-for-testing` to provision the app and its UI test host. It does not run the test suite. The iCTRL release is verified against its pinned digest before the host and nested test identifiers are updated in a temporary copy. The upstream signing helper uses the UI test host’s development profile to sign this copy. Only the re-signed iCTRL runner and Skyride are installed. Reuse the same team for refreshes. The original kit retains its fixed IDs.
+
+To exercise the actual iOS build and runner preparation without connecting a device, authorizing provisioning or signing with a team, use `./Install.command --check`. To check device selection, confirmation, cancellation and launch order with fixtures, run `python3 -m unittest Tools.test_install_device`. These checks cannot establish device-side signing or Skydive access.
+
 ## Create a kit on macOS
 
 Use a Mac with Xcode 27, its iOS SDK and Python 3. The app targets iOS 17 and later. The project uses the Foundation Models SDK for an optional feature on supported devices.

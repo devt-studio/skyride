@@ -47,28 +47,41 @@ def select(items, label):
     return items[int(index) - 1]
 
 
-def device(tmp):
+def connected_phones(tmp):
     out = tmp / "devices.json"
     subprocess.run(["xcrun", "devicectl", "list", "devices", "--timeout", "12", "--json-output", out],
                    check=True, stdout=subprocess.DEVNULL)
     phones = []
     for item in json.loads(out.read_bytes())["result"]["devices"]:
-        link, props, hw = item["connectionProperties"], item["deviceProperties"], item["hardwareProperties"]
-        if (link.get("transportType") == "wired" and link.get("pairingState") == "paired"
-                and hw.get("productType", "").startswith("iPhone") and not hw.get("isVirtual", False)):
-            title = f'{props["name"]} ({hw["productType"]}, {hw["udid"][-4:]})'
-            phones.append((title, item))
+        fields = item.get("properties", {})
+        link = {**fields.get("connection", {}), **item.get("connectionProperties", {})}
+        hw = {**fields.get("hardware", {}), **item.get("hardwareProperties", {})}
+        props = {**fields.get("software", {}), **fields.get("state", {}), **item.get("deviceProperties", {})}
+        if (link.get("transportType") in ("wired", "usb") and link.get("pairingState") == "paired"
+                and hw.get("productType", "").startswith("iPhone") and hw.get("udid")
+                and not hw.get("isVirtual", False) and hw.get("fidelity") != "simulated"):
+            name = "".join(c for c in props.get("name", "iPhone") if c.isprintable())
+            title = f'{name} ({hw["productType"]}, {hw["udid"][-4:]})'
+            phones.append((title, (hw["udid"], props)))
+    return phones
+
+
+class DeviceNotReady(SystemExit):
+    """The user can plug in, pair or enable Developer Mode and retry."""
+
+
+def device(tmp, require_ddi=True):
+    phones = connected_phones(tmp)
     if not phones:
-        sys.exit("설치할 iPhone을 USB로 연결하고 Mac 신뢰와 페어링을 마쳐 주세요.")
-    name, item = select(phones, "기기")
-    props = item["deviceProperties"]
+        raise DeviceNotReady("설치할 iPhone을 USB로 연결하고 Mac 신뢰와 페어링을 마쳐 주세요.")
+    name, (udid, props) = select(phones, "기기")
     if props.get("developerModeStatus") != "enabled":
-        sys.exit("iPhone에서 개발자 모드를 켜고 재시동한 뒤 승인해 주세요.")
-    if not props.get("ddiServicesAvailable"):
+        raise DeviceNotReady("iPhone에서 개발자 모드를 켜고 재시동한 뒤 승인해 주세요.")
+    if require_ddi and not props.get("ddiServicesAvailable"):
         sys.exit("Xcode의 기기 관리 화면에서 iPhone을 선택해 개발자 디스크 이미지 준비를 마쳐 주세요.")
     if int(props["osVersionNumber"].split(".")[0]) < 17:
         sys.exit("iOS 17 이상에서 사용할 수 있어요.")
-    return name, item["hardwareProperties"]["udid"]
+    return name, udid
 
 
 def profile(udid):
@@ -89,6 +102,16 @@ def profile(udid):
     if not profiles:
         sys.exit("이 iPhone을 포함한 와일드카드(*) 개발 프로필이 없어요. Xcode에서 개발팀과 기기 등록을 먼저 확인해 주세요.")
     return select(profiles, "개발 프로필")
+
+
+def install_and_launch(udid, apps, identifiers):
+    for app in apps:
+        subprocess.run(["xcrun", "devicectl", "device", "install", "app", "--device", udid, app], check=True)
+    for index, identifier in enumerate(identifiers):
+        subprocess.run(["xcrun", "devicectl", "device", "process", "launch", "--device", udid, identifier], check=True)
+        if index == 0:
+            input("iPhone에서 실행기 알림을 허용하고 ‘This device only’를 확인한 뒤 Return을 누르세요. ")
+    print("Skyride에서 ‘이 iPhone의 iCTRL 연결’을 누르고, iCTRL 알림에서 Skyride 요청을 승인해 주세요.")
 
 
 def main():
@@ -115,13 +138,7 @@ def main():
             app, = (staging / "Payload").glob("*.app")
             subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", app], check=True)
             apps.append(app)
-        for app in apps:
-            subprocess.run(["xcrun", "devicectl", "device", "install", "app", "--device", udid, app], check=True)
-        for name, identifier in PACKAGES.items():
-            subprocess.run(["xcrun", "devicectl", "device", "process", "launch", "--device", udid, identifier], check=True)
-            if name.startswith("iCTRL"):
-                input("iPhone에서 실행기 알림을 허용하고 준비 상태를 확인한 뒤 Return을 누르세요. ")
-        print("Skyride에서 ‘이 iPhone의 iCTRL 연결’을 누르고, iCTRL 알림에서 Skyride 요청을 승인해 주세요.")
+        install_and_launch(udid, apps, PACKAGES.values())
 
 
 if __name__ == "__main__":

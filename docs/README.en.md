@@ -7,6 +7,23 @@ Skyride 0.3 is an experimental Korean voice and text controller for iOS 17 and l
 > [!IMPORTANT]
 > **Live access to Skydive is unverified.** We built the iOS app and tested local media and protocol handling with simulated inputs. Physical device pairing, ChatGPT sign-in, server acceptance and live voice control on a phone still need testing. [OpenAI documents Skydive for macOS and Windows](https://learn.chatgpt.com/docs/features/skydive). Skyride is an independent project.
 
+## Install from a Mac in one line
+
+Open Xcode 27 or later, install the iOS components, and sign in to your Apple account in Xcode. Unlock your own test iPhone and connect it over USB. Paste this line into Terminal in a directory without an existing `skyride` folder.
+
+```sh
+git clone --depth 1 https://github.com/devt-studio/skyride.git && ./skyride/Install.command
+```
+
+1. Trust the Mac on the iPhone and [enable Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device). After restarting, press Return if the installer is waiting. The installer prompts are in Korean.
+2. Check the phone and team. Choose by number if prompted. If no team appears, create an Apple Development certificate in Xcode’s **Settings → Accounts → Manage Certificates** and press Return. Never enter your Apple password in Terminal.
+3. Type `y` to continue. Xcode can register the phone and app IDs and create or update development certificates and profiles. The installer mounts the Developer Disk Image (DDI), prepares and signs both apps locally, installs them and opens the runner.
+4. Allow notifications and check for **This device only** on the phone. Press Return on the Mac. In Skyride, tap **이 iPhone의 iCTRL 연결** and approve only your own pairing request in the iCTRL notification. You can then disconnect the cable and [try a command](#try-a-command).
+
+To refresh, double-click **Install.command** at the top level of the same checkout. With a free Personal Team these two apps take two of three slots. Profiles expire after seven days. After a reboot, remount the DDI using Xcode. [Apple limits](https://developer.apple.com/help/account/basics/about-your-developer-account) · [Installer details](DEVELOPMENT.md#device-installer)
+
+The Mac path skips SideStore, forking and manual IPA downloads. Signing with a real team and installation on a physical device still need verification.
+
 ## Can I install it from my phone?
 
 The first [SideStore installation](https://docs.sidestore.io/docs/installation/prerequisites) needs a computer and USB. If you already have SideStore, Developer Mode and a way to mount the Developer Disk Image (DDI), you can build and install using Safari, GitHub Actions and SideStore. Use a test phone you own. The runner can see and operate other apps.

@@ -1,4 +1,4 @@
-PRODUCT_BUNDLE_IDENTIFIER = ai.devt.sonkkeut
+PRODUCT_BUNDLE_IDENTIFIER = ai.devt.sonkkeut$(SKYRIDE_INSTALL_SUFFIX)
 INFOPLIST_FILE = Info.plist
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
