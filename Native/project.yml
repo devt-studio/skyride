@@ -20,11 +20,14 @@ targets:
     sources:
       - Runtime
       - ../../Native/Sources
+      - ../../App/Voice.swift
+      - ../../Shared/Command.swift
       - ../../App/Assets.xcassets
     settings:
       base:
         TARGETED_DEVICE_FAMILY: '1'
         PRODUCT_BUNDLE_IDENTIFIER: $(SKYRIDE_ID)
+        PROVISIONING_PROFILE_SPECIFIER: $(SKYRIDE_APP_PROFILE)
         SWIFT_OBJC_BRIDGING_HEADER: Runtime/Bridge.h
         LIBRARY_SEARCH_PATHS: "$(inherited) $(SRCROOT)"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -50,7 +53,8 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         NSLocalNetworkUsageDescription: 이 iPhone과 페어링해 화면을 조작할 때 사용해요.
         NSCameraUsageDescription: WebRTC에 카메라 기능이 포함돼 있지만 Skyride는 카메라를 사용하지 않아요.
-        NSMicrophoneUsageDescription: Skydive를 사용하는 동안 목소리와 전체 화면을 OpenAI로 보내요.
+        NSSpeechRecognitionUsageDescription: 앱을 여는 한국어 음성 명령을 이 iPhone에서 인식해요.
+        NSMicrophoneUsageDescription: 앱 열기 명령은 iPhone에서 처리해요. Skydive로 전체 화면을 공유할 때만 화면과 음성이 OpenAI로 전송돼요.
         UIBackgroundModes: [audio, screen-capture]
         NSBonjourServices: ["_remotepairing-pairable-host._tcp", "_remotepairing._tcp"]
         BGTaskSchedulerPermittedIdentifiers: ["$(PRODUCT_BUNDLE_IDENTIFIER).pairing.*"]
@@ -82,6 +86,7 @@ targets:
       base:
         TARGETED_DEVICE_FAMILY: '1'
         PRODUCT_BUNDLE_IDENTIFIER: $(SKYRIDE_ID).route
+        PROVISIONING_PROFILE_SPECIFIER: $(SKYRIDE_ROUTE_PROFILE)
         CODE_SIGN_ENTITLEMENTS: Flight.entitlements
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -104,6 +109,7 @@ targets:
       base:
         TARGETED_DEVICE_FAMILY: '1'
         PRODUCT_BUNDLE_IDENTIFIER: $(SKYRIDE_ID).Controls
+        PROVISIONING_PROFILE_SPECIFIER: $(SKYRIDE_CONTROLS_PROFILE)
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: DIVE_CONTROL_EXTENSION
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES

@@ -1,12 +1,15 @@
 """No phones, signing accounts, pairing data or network needed."""
 import contextlib
 import io
+import hashlib
+from datetime import datetime
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from Tools import install_native as native
+from Tools.native_signing import matching_profiles, TARGETS
 
 
 class NativeInstallTests(unittest.TestCase):
@@ -15,6 +18,7 @@ class NativeInstallTests(unittest.TestCase):
         self.addCleanup(stack.close)
         self.tmp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+        stack.enter_context(patch.object(native, "signing_options", return_value=[]))
         self.calls = stack.enter_context(patch.object(native, "run"))
         self.device = stack.enter_context(patch.object(native, "select_device", return_value=("QA", "fake")))
         self.team = stack.enter_context(patch.object(native, "choose_team", return_value="TESTTEAM00"))
@@ -63,3 +67,29 @@ class NativeInstallTests(unittest.TestCase):
             native.install_native(self.tmp, False)
         self.prepare.assert_not_called()
         self.calls.assert_not_called()
+
+
+class ProfileTests(unittest.TestCase):
+    def test_all_three_targets_must_match_the_device_identity_and_capabilities(self):
+        profiles = []
+        for target, suffix in TARGETS.items():
+            profiles.append({
+                "TeamIdentifier": ["TEST"], "ProvisionedDevices": ["phone"], "UUID": target,
+                "ExpirationDate": datetime(2028, 1, 1), "DeveloperCertificates": [b"fixture"],
+                "Entitlements": {"application-identifier": "TEST.ai.devt.test" + suffix,
+                                 "get-task-allow": True,
+                                 "com.apple.developer.networking.networkextension": ["packet-tunnel-provider"]}
+            })
+        fingerprint = hashlib.sha1(b"fixture").hexdigest().upper()
+
+        def match(device="phone", now=datetime(2027, 1, 1)):
+            return matching_profiles("ai.devt.test", "TEST", device, {fingerprint}, profiles, now)
+
+        self.assertIn("SKYRIDE_APP_PROFILE=APP", match())
+        self.assertFalse(match("other"))
+        self.assertFalse(match(now=datetime(2028, 1, 1)))
+        profiles[0]["DeveloperCertificates"] = [b"unavailable"]
+        self.assertFalse(match())
+        profiles[0]["DeveloperCertificates"] = [b"fixture"]
+        profiles[1]["Entitlements"].pop("com.apple.developer.networking.networkextension")
+        self.assertFalse(match())

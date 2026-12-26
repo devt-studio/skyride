@@ -56,9 +56,15 @@ final class Voice {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = true
-        request.contextualStrings = ["스카이라이드", "Skyride", "화면 읽어 줘", "눌러 줘", "입력", "검색"]
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
-            request.append(buffer)
+        request.contextualStrings = ["스카이라이드", "Skyride", "화면 읽어 줘", "눌러 줘", "입력", "검색", "계산기 열어 줘"]
+        if #available(iOS 27, *) {
+            try input.installAudioTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+                request.append(AVAudioPCMBuffer(copying: buffer))
+            }
+        } else {
+            input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+                request.append(buffer)
+            }
         }
         installed = true
         engine.prepare()

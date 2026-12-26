@@ -8,7 +8,7 @@
 
 ## iOS 27 단독 실행판 · 0.5
 
-iCTRL을 따로 설치하지 않고 Skyride 하나로 앱을 전환하고, 탭하고, 길게 누르고, 드래그할 수 있습니다. [Mobile Dive](https://github.com/PallavAg/mobile-dive)의 기기 제어 엔진을 사용합니다. 보안 입력란이 보여도 공유가 계속됩니다. 알림을 포함한 전체 화면과 마이크 음성이 OpenAI로 전송됩니다.
+iCTRL을 따로 설치하지 않고 Skyride 하나로 앱을 전환하고, 탭하고, 길게 누르고, 드래그할 수 있습니다. [Mobile Dive](https://github.com/PallavAg/mobile-dive)의 기기 제어 엔진을 사용합니다. 로그인 없이 “스카이라이드, 계산기 열어 줘”라고 말해 앱을 열 수 있습니다. Skydive를 시작하면 알림을 포함한 전체 화면과 마이크 음성이 OpenAI로 전송되고, 보안 입력란이 보여도 공유가 계속됩니다.
 
 Apple Silicon Mac에서 Xcode와 Network Extension을 지원하는 개발 팀을 준비하고 저장소 폴더에서 실행하세요.
 

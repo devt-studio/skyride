@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 runtime=.build/native/Runtime
 if [[ ! -d "$runtime" ]]; then ./Install.command --native --check; fi
 swiftc -parse-as-library "$runtime"/{LaunchName,Channel,PilotAction,TypingLayout,FlightPolicy,ScreenScope,TapReceipt}.swift \
-  Tools/VerifyNative.swift -o .build/verify-native
+  Shared/Command.swift Native/Sources/LaunchRequest.swift Tools/VerifyNative.swift -o .build/verify-native
 .build/verify-native
 
 # Run the pinned integration fixtures against the exact Swift files in Skyride.

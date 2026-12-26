@@ -6,6 +6,7 @@ import sys
 from Distribution import install
 from Tools.install_device import BUILD, check_id, choose_team, run, select_device
 from Tools.prepare_native import prepare
+from Tools.native_signing import signing_options
 
 
 def verify(app, bundle):
@@ -41,7 +42,7 @@ def install_native(tmp, check):
             sys.exit("설치를 취소했어요.")
         suffix = ".t" + hashlib.sha256(team.encode("ascii")).hexdigest()[:12]
         destination = "platform=iOS,id=" + udid
-        signing = ["-allowProvisioningUpdates", "-allowProvisioningDeviceRegistration", f"DEVELOPMENT_TEAM={team}"]
+        signing = [f"DEVELOPMENT_TEAM={team}", *signing_options("ai.devt.skyride" + suffix, team, udid)]
 
     project = prepare()
     derived = BUILD / ("derived-native" + suffix)

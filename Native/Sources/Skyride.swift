@@ -29,6 +29,7 @@ struct NativeHome: View {
     @AppStorage(TypingLayout.preference) private var layout = TypingLayout.screen.id
     @State private var login: AuthorizationPage?
     @State private var testing = false
+    @State private var local = false
     @State private var draft = ""
     @State private var forget = false
     @State private var micDenied = false
@@ -41,7 +42,9 @@ struct NativeHome: View {
     var body: some View {
         NavigationStack {
             Group {
-                if testing {
+                if local {
+                    LaunchView(phone: phone) { local = false }
+                } else if testing {
                     TouchTest(phone: phone) { testing = false }
                 } else {
                     List {
@@ -50,6 +53,13 @@ struct NativeHome: View {
                                 Text(fault.message)
                                 ForEach(fault.steps, id: \.self) { Text(.init($0)) }
                                 if fault.fix == .appSettings { settings }
+                            }
+                        }
+                        if idle && ready {
+                            Section("로그인 없이 사용") {
+                                Button("음성으로 앱 열기") { local = true }
+                                    .accessibilityIdentifier("native.local")
+                                Button("터치 테스트") { phone.dismissFault(); live.clear(); testing = true }
                             }
                         }
                         if idle { setup } else { running }
@@ -84,7 +94,7 @@ struct NativeHome: View {
         .onChange(of: CallRequest.shared.asked != nil && scene == .active, initial: true) { _, waiting in
             guard waiting, let action = CallRequest.shared.take() else { return }
             if live.phase == .live && action == .toggle { live.stop() }
-            else if idle && ready && live.signedIn && !testing && !forget { start() }
+            else if idle && ready && live.signedIn && !testing && !local && !forget { start() }
         }
     }
 
@@ -158,7 +168,6 @@ struct NativeHome: View {
     @ViewBuilder private var options: some View {
         Section("조작 설정") {
             if ready {
-                Button("터치 테스트") { phone.dismissFault(); live.clear(); testing = true }
                 Toggle("답변 읽어 주기", isOn: $speaks)
                 Picker("키보드", selection: $layout) {
                     Text("화면 키보드 · 한글").tag(TypingLayout.screen.id)
