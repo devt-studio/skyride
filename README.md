@@ -6,7 +6,7 @@
 <p align="center">한국어로 iPhone 앱의 화면을 읽고, 항목을 누르고, 글자를 입력하는 실험용 앱</p>
 <p align="center"><a href="docs/INSTALL.ko.md">설치 안내</a> · <a href="docs/README.en.md">English</a> · <a href="docs/DEVELOPMENT.md">Build &amp; tests</a> · <a href="LICENSE">License</a></p>
 
-## iOS 27 단독 실행판 · 0.5
+## iOS 27 단독 실행판 · 0.5.1
 
 iCTRL을 따로 설치하지 않고 Skyride 하나로 앱을 전환하고, 탭하고, 길게 누르고, 드래그할 수 있습니다. [Mobile Dive](https://github.com/PallavAg/mobile-dive)의 기기 제어 엔진을 사용합니다. 로그인 없이 “스카이라이드, 계산기 열어 줘”라고 말해 앱을 열 수 있습니다. Skydive를 시작하면 알림을 포함한 전체 화면과 마이크 음성이 OpenAI로 전송되고, 보안 입력란이 보여도 공유가 계속됩니다.
 
@@ -16,7 +16,7 @@ Apple Silicon Mac에서 Xcode와 Network Extension을 지원하는 개발 팀을
 ./Install.command --native
 ```
 
-[단독 실행판 설치와 터치 테스트](docs/NATIVE.ko.md) · 기기용 빌드와 시뮬레이터 실행을 확인했습니다. 실기기에서 페어링, 터치, Skydive 연결은 아직 검증하지 못했습니다.
+[단독 실행판 설치와 터치 테스트](docs/NATIVE.ko.md) · iPhone 12 mini에서 0.5의 페어링과 터치 테스트를 확인했습니다. Skydive 서버 연결은 아직 검증하지 못했습니다.
 
 ## iCTRL 실행기 버전 · 0.4
 

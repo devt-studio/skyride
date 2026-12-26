@@ -26,7 +26,7 @@ def verify(app, bundle):
 
 
 def install_native(tmp, check):
-    print("Skyride 0.5 • iOS 27 단독 실행판")
+    print("Skyride 0.5.1 • iOS 27 단독 실행판")
     suffix = ""
     destination = "generic/platform=iOS"
     signing = ["CODE_SIGNING_ALLOWED=NO"]

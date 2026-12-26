@@ -83,7 +83,12 @@ struct NativeHome: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
             live.controls.publish()
         }
-        .onChange(of: live.phase) { _, phase in if phase == .idle { draft = "" } }
+        .onChange(of: live.phase) { _, phase in
+            if phase == .idle {
+                draft = ""
+                if live.checked && live.readyForLogin && live.fault == nil { completed = true }
+            }
+        }
         .onChange(of: phone.pairingRevision) { _, _ in resetSetup() }
         .onChange(of: phone.paired) { _, paired in if !paired { resetSetup() } }
         .onChange(of: live.needsPairing) { _, needed in if needed { completed = false } }
@@ -103,7 +108,11 @@ struct NativeHome: View {
         case .sharing: return "마이크와 전체 화면을 공유해 주세요."
         case .connecting: return "Skydive에 연결 중이에요. 홈 화면으로 이동할 때까지 기다려 주세요."
         case .stopping: return "연결을 정리하고 있어요."
-        default: return live.checking ? "기기 연결을 확인하고 있어요." : "이 iPhone에 연결하고 있어요."
+        default:
+            if live.status == "Checking controls…" {
+                return live.checking ? "개발자 서비스를 확인하고 있어요." : "화면 제어를 준비하고 있어요."
+            }
+            return live.checking ? "기기 연결을 확인하고 있어요." : "이 iPhone에 연결하고 있어요."
         }
     }
 

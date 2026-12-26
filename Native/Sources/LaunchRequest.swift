@@ -13,7 +13,14 @@ struct LaunchRequest: Equatable {
     }
 
     init?(spoken: String) {
-        let line = spoken.trimmingCharacters(in: .punctuationCharacters.union(.whitespacesAndNewlines))
+        let trim = CharacterSet.punctuationCharacters.union(.whitespacesAndNewlines)
+        var line = spoken.trimmingCharacters(in: trim)
+        for prefix in ["스카이라이드야", "스카이 라이드야", "스카이라이드", "스카이 라이드", "Skyride", "Sky Ride"] {
+            if line.lowercased().hasPrefix(prefix.lowercased()) {
+                line = String(line.dropFirst(prefix.count)).trimmingCharacters(in: trim)
+                break
+            }
+        }
         let endings = ["실행해 줘", "실행해줘", "열어 줘", "열어줘", "열어", "실행해", "실행", "켜 줘", "켜줘", "켜"]
         guard let verb = endings.first(where: line.hasSuffix) else { return nil }
         var name = String(line.dropLast(verb.count)).trimmed

@@ -13,7 +13,13 @@ struct LaunchView: View {
             Section {
                 Text("“스카이라이드, 계산기 열어 줘”")
                     .font(.title3.bold())
-                Text("앱 이름을 바꿔 말해도 돼요. 화면을 공유하지 않고 이 iPhone에서 음성을 인식해요.")
+                Text("‘계산기 열어 줘’라고만 해도 돼요. 음성은 이 iPhone에서 인식해요.")
+                Text(launcher.message).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                    .accessibilityIdentifier("native.voice.status")
+                if launcher.needsSettings, let url = URL(string: UIApplication.openSettingsURLString) {
+                    Link("설정 열기", destination: url)
+                }
                 if launcher.listening {
                     Button("듣기 중지", action: launcher.stop)
                 } else {
@@ -31,7 +37,6 @@ struct LaunchView: View {
                     .disabled(LaunchRequest(name: name) == nil)
             }.disabled(launcher.running || launcher.listening)
             Section {
-                Text(launcher.message)
                 if launcher.running { Button("취소", role: .cancel, action: launcher.stop) }
                 Button("돌아가기") { launcher.stop(); close() }.disabled(launcher.running)
             }
@@ -59,7 +64,7 @@ private final class LocalLauncher: ObservableObject {
     @Published var message = "‘명령 듣기’를 누르고 말해 주세요."
     @Published var listening = false
     @Published var running = false
-    private let voice = Voice()
+    @Published var needsSettings = false
     private var task: Task<Void, Never>?
     private var connector: FlightConnector?
     private var sending = false
@@ -68,32 +73,29 @@ private final class LocalLauncher: ObservableObject {
     func listen() {
         guard !listening && !running else { return }
         listening = true
-        message = "듣고 있어요."
-        voice.onPartial = { [weak self] line in
-            if !line.isEmpty { self?.message = line }
-        }
-        voice.onFailure = { [weak self] reason in
-            self?.listening = false
-            self?.message = reason
-        }
-        voice.onText = { [weak self] line in
-            guard let self, listening else { return }
-            voice.stop()
-            listening = false
-            guard let request = LaunchRequest(spoken: line) else {
-                message = "‘스카이라이드, 계산기 열어 줘’처럼 말해 주세요."
-                return
-            }
-            launch(request)
-        }
+        needsSettings = false
+        message = "한국어 음성 인식을 준비하고 있어요."
         task = Task { [weak self] in
-            guard let self, !Task.isCancelled else { return }
-            await voice.start()
+            let voice = LaunchVoice { [weak self] text in
+                if !Task.isCancelled { self?.message = text }
+            }
+            do {
+                let request = try await voice.listen()
+                guard !Task.isCancelled, let self else { return }
+                listening = false
+                launch(request)
+            } catch {
+                guard !Task.isCancelled, let self else { return }
+                listening = false
+                needsSettings = (error as? LaunchVoice.Issue) == .microphone
+                message = (error as? LaunchVoice.Issue)?.errorDescription
+                    ?? "음성 인식을 시작하지 못했어요. 다시 시도해 주세요. (\((error as NSError).code))"
+            }
         }
     }
 
     func stop() {
-        if listening { voice.stop(); listening = false; message = "듣기를 멈췄어요." }
+        if listening { listening = false; message = "듣기를 멈췄어요." }
         task?.cancel()
         connector?.driver.stop()
     }

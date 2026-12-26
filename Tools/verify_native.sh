@@ -10,9 +10,19 @@ swiftc -parse-as-library "$runtime"/{LaunchName,Channel,PilotAction,TypingLayout
 # Run the pinned integration fixtures against the exact Swift files in Skyride.
 work=$(mktemp -d "$PWD/.build/native-check.XXXXXX")
 trap 'rm -r "$work"' EXIT
+# The microphone provider is new to macOS 27. On older build hosts the
+# iOS SDK compiles it, but the Mac cannot load the provider at runtime.
+if (( $(sw_vers -productVersion | cut -d. -f1) >= 27 )); then
+  cat Native/Sources/LaunchVoice.swift Tools/VerifyLaunchVoice.swift > "$work/LaunchVoiceTests.swift"
+  swiftc -target "$(uname -m)-apple-macos27.0" -parse-as-library "$runtime/LaunchName.swift" \
+    Shared/Command.swift Native/Sources/LaunchRequest.swift "$work/LaunchVoiceTests.swift" -o "$work/voice"
+  "$work/voice"
+fi
 mkdir "$work/iOS"
 ln -s "$PWD/$runtime" "$work/iOS/App"
 cp -R .build/dive/Tests "$work/"
-for suite in policy Screens Session; do
+# Local setup validates developer services. Foreground verification belongs to live calls.
+patch -s -d "$work/Tests/Flight" -p0 < Tools/NativeStartup.patch
+for suite in policy Screens Session Startup; do
   bash "$work/Tests/Flight/$suite.sh"
 done

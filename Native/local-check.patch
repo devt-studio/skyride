@@ -1,0 +1,41 @@
+--- FlightLive.swift
++++ FlightLive.swift
+@@ -335,7 +335,7 @@
+                 if problem == .pairingRejected {needsPairing=true;path.mark("pairing-rejected")}
+                 let setup=preparing || (40...59).contains(problem.code)
+                 if setup || problem.fix != .retry {readyForLogin=false}
+-                if problem.passes,tries<3,app.applicationState == .active {tries+=1;follow = .retry}
++                if problem.passes,problem.code != FlightFault.foreground.code,tries<(test ? 1 : 3),app.applicationState == .active {tries+=1;follow = .retry}
+                 finish(problem,code:setup ? "setup-stopped" : (knownPhase=="connected" ? "context-unavailable":"connection-failed"))
+             }
+         }
+@@ -349,7 +349,7 @@
+         audit("connected")
+         status="Checking controls…"
+         guard try await verifySupport(id,data:data,connector:connector,path:path,files:files,afterInstall:afterInstall) else {return}
+-        try await verifyFront(id,control:connector.driver,path:path)
++        if !checking {try await verifyFront(id,control:connector.driver,path:path)}
+         if restoreData {
+             path.mark("waiting-on")
+             status="";todoNow=2
+@@ -358,7 +358,7 @@
+             status="Verifying the connection…"
+             try await waitActive(id,limit:6)
+             guard connector.route.connected else {path.mark("route-down");throw FlightFault.vpnLost}
+-            try await verifyFront(id,control:connector.driver,path:path)
++            if !checking {try await verifyFront(id,control:connector.driver,path:path)}
+             path.mark("restored")
+         }
+     }
+@@ -883,7 +883,10 @@
+         if let capture {level=capture.level}
+         if phase != .live {
+             if case .downloading = supportStep {return} // Its own limits apply.
+-            if now-launched >= (preparing ? 260 : 170) {finish(.setupTimeout,code:"timeout")}
++            // A local check only needs the paired link and developer services.
++            // Installation and user-driven network transitions have their own budgets.
++            let localCheck = checking && !preparing && todo.isEmpty
++            if now-launched >= (localCheck ? 18 : (preparing ? 260 : 170)) {finish(.setupTimeout,code:"timeout")}
+             return
+         }
+         activeSeconds=Int(now-started)

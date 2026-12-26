@@ -1,0 +1,40 @@
+--- Startup.sh
++++ Startup.sh
+@@ -11,3 +11,3 @@
+ import CoreGraphics
+-enum Scenario:CaseIterable { case staleFront, signedOut, unpaired, micDenied, locked, routeFails, departed, refused, unknownContext, wrongApp, good, changing, stillBlocked, delayed, stale, rejectedPair, failureAfterVerify, goodCheck, routeLost, cancelBeforeRetry, lostAfterRestore, missing, staleImage, ambiguousImage, approved, preinstalled, unknownAfter, changedLater, ticketDenied, cancelledDownload, authMissing, installFailure, noSecondWrite, wrongAppAfter, wifiRequired, assetsFailed, cancelAfterTicket, otherInstall, inventoryFail, devOff, lostReply, refusedWrite, lateService, invisibleImage, developerOff, silentPort, movedPort, stalledOnce, cellularCheck, readerStalled }
++enum Scenario:CaseIterable { case checkWithoutReader, staleFront, signedOut, unpaired, micDenied, locked, routeFails, departed, refused, unknownContext, wrongApp, good, changing, stillBlocked, delayed, stale, rejectedPair, failureAfterVerify, goodCheck, routeLost, cancelBeforeRetry, lostAfterRestore, missing, staleImage, ambiguousImage, approved, preinstalled, unknownAfter, changedLater, ticketDenied, cancelledDownload, authMissing, installFailure, noSecondWrite, wrongAppAfter, wifiRequired, assetsFailed, cancelAfterTicket, otherInstall, inventoryFail, devOff, lostReply, refusedWrite, lateService, invisibleImage, developerOff, silentPort, movedPort, stalledOnce, cellularCheck, readerStalled }
+ @MainActor var scenario=Scenario.good
+@@ -141,3 +141,3 @@
+         trace.append("context")
+-        if [.unknownContext,.readerStalled].contains(scenario) || (scenario == .lostAfterRestore && trace.filter{$0=="context"}.count>1) {return nil}
++        if [.checkWithoutReader,.unknownContext,.readerStalled].contains(scenario) || (scenario == .lostAfterRestore && trace.filter{$0=="context"}.count>1) {return nil}
+         return front()
+@@ -217,3 +217,3 @@
+                 c.prepareControls()
+-            } else if [.goodCheck,.missing,.staleImage,.ambiguousImage].contains(s) {
++            } else if [.checkWithoutReader,.goodCheck,.missing,.staleImage,.ambiguousImage].contains(s) {
+                 c.signedIn=false
+@@ -229,4 +229,4 @@
+             // what needs the owner, and not after it was cancelled.
+-            let again:Set<Scenario>=[.refused,.stillBlocked,.failureAfterVerify,.routeFails,.routeLost,.unknownContext,.lostAfterRestore]
+-            let never:Set<Scenario>=[.rejectedPair,.wifiRequired,.ticketDenied,.departed,.cancelBeforeRetry,.cancelledDownload,.developerOff,.stale,.good,.goodCheck,.locked,.signedOut,.unpaired,.micDenied]
++            let again:Set<Scenario>=[.refused,.stillBlocked,.failureAfterVerify,.routeFails,.routeLost]
++            let never:Set<Scenario>=[.checkWithoutReader,.unknownContext,.lostAfterRestore,.rejectedPair,.wifiRequired,.ticketDenied,.departed,.cancelBeforeRetry,.cancelledDownload,.developerOff,.stale,.good,.goodCheck,.locked,.signedOut,.unpaired,.micDenied]
+             if again.contains(s) {precondition(c.follow == .retry && c.tries==1,"\(s) \(String(describing:c.follow))")}
+@@ -254,6 +254,6 @@
+                     precondition(c.installedHere && c.checked && c.readyForLogin)
+-                    precondition(trace == ["opening","pairing","download","route","open","connected","request","ticket","install","driver-off","route-off","route","open","connected","context","discard","check-passed"])
++                    precondition(trace == ["opening","pairing","download","route","open","connected","request","ticket","install","driver-off","route-off","route","open","connected","discard","check-passed"])
+                 case .preinstalled:precondition(!trace.contains("request") && c.checked)
+                 case .wifiRequired:precondition(!trace.contains("route") && !c.checked && c.fault==FlightFault.supportWiFi)
+-                case .wrongAppAfter:precondition(trace.contains("install") && c.checked && c.stranger==77)
++                case .wrongAppAfter:precondition(trace.contains("install") && c.checked && c.stranger==nil && !trace.contains("context"))
+                 case .unknownAfter,.noSecondWrite:precondition(trace.contains("install") && !c.checked)
+@@ -307,3 +307,5 @@
+                 case .lostAfterRestore:precondition(trace.last=="context-unavailable" && trace.filter{$0=="context"}.count==2 && trace.contains("reopen"))
+-                case .goodCheck:precondition(trace.last=="check-passed" && c.checked)
++                case .goodCheck,.checkWithoutReader:
++                    precondition(trace == ["opening","pairing","route","open","connected","check-passed"])
++                    precondition(c.checked && c.readyForLogin && c.fault==nil)
+                 case .routeFails: precondition(trace.last=="connection-failed" && c.fault==FlightFault.vpnStart && !trace.contains("open"))

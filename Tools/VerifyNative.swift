@@ -3,13 +3,19 @@ import Foundation
 @main
 enum VerifyNative {
     static func main() throws {
-        for phrase in ["계산기 열어 줘", "계산기를 켜줘", "계산기 앱을 실행해 줘.", "계산기열어줘"] {
+        for phrase in [
+            "계산기 열어 줘", "계산기를 켜줘", "계산기 앱을 실행해 줘.", "계산기열어줘",
+            "스카이라이드, 계산기 열어 줘", "스카이 라이드야 계산기 열어줘.",
+            "Sky Ride, 계산기를 켜 줘!", "SKYRIDE 계산기를 실행해 줘"
+        ] {
             precondition(LaunchRequest(spoken: phrase)?.knownBundle == Destination.calculator.bundle)
         }
         precondition(LaunchRequest(spoken: "미리 알림 열어")?.knownBundle == Destination.reminders.bundle)
         precondition(LaunchRequest(spoken: "구글 지도 켜")?.knownBundle == Destination.googleMaps.bundle)
         precondition(LaunchRequest(spoken: "새 앱 열어")?.name == "새")
-        precondition(LaunchRequest(spoken: "열어 줘") == nil)
+        for partial in ["", "스카이라이드", "스카이라이드,", "스카이 라이드야 계산기", "열어 줘", "스카이라이드 열어 줘"] {
+            precondition(LaunchRequest(spoken: partial) == nil)
+        }
         precondition(LaunchRequest(spoken: "계산기에 47 입력") == nil)
         precondition(LaunchRequest(name: "com.example.not-an-app-name") == nil)
         var cursor = PilotCursor(width: 780, height: 1688)

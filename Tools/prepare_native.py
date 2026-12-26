@@ -64,7 +64,8 @@ def stage(simulator):
     runtime.mkdir()
     for name in RUNTIME:
         adapt(src / "App" / f"{name}.swift", runtime / f"{name}.swift")
-    command("patch", "-s", "-p0", "-i", ROOT / "Native/system-speech.patch", cwd=runtime)
+    for patch in ("system-speech.patch", "local-check.patch"):
+        command("patch", "-s", "-p0", "-i", ROOT / "Native" / patch, cwd=runtime)
     for pattern in ["*.txt", "*.h", "*.m", "*.json", "*.xcprivacy"]:
         for file in (src / "App").glob(pattern):
             shutil.copy2(file, runtime)
