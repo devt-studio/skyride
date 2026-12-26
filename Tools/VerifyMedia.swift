@@ -89,6 +89,7 @@ private final class Sink: NSObject, RTCVideoRenderer {
     @MainActor static func exerciseCall(_ left: LivePeer, _ right: LivePeer, _ start: Data) async throws {
         let app = Destination.settings
         let page = "Application, {{0, 0}, {360, 640}}\n  Button, label: '일반', id: 'general', {{0, 200}, {360, 54}}"
+            + "\n  SecureTextField, label: '암호', {{0, 300}, {360, 48}}"
         let context = CIContext()
         let image = CIImage(color: CIColor(red: 0.1, green: 0.4, blue: 0.3))
             .cropped(to: CGRect(x: 0, y: 0, width: 360, height: 640))
@@ -107,7 +108,7 @@ private final class Sink: NSObject, RTCVideoRenderer {
                 snapshots += 1
                 // First frame changes while captured. Discard it without ending the session.
                 let source = snapshots == 3 ? page.replacingOccurrences(of: "일반", with: "전환") : page
-                return ["source": .string(source), "bundle_id":.string(app.bundle)]
+                return ["source": .string(source), "bundle_id":.string(app.bundle), "login_wall": true]
             case "screenshot": screens += 1; return ["data": .string(jpeg)]
             case "find_element":
                 return ["element_type":"Button","label":"일반","ref":"fixture","hittable":true]
@@ -172,7 +173,7 @@ private final class Sink: NSObject, RTCVideoRenderer {
         foreground = Destination.notes.bundle
         for _ in 0..<100 where !stopped { try await Task.sleep(for: .milliseconds(20)) }
         guard stopped, left.stopped, taps == 1 else { throw LiveProtocol.bad }
-        print("PASS transition discard, real dispatch, voice turn, hold preserves mute, foreground change closes peer")
+        print("PASS shared login screen, transition discard, real dispatch, voice turn, hold preserves mute, foreground change closes peer")
     }
     #endif
 

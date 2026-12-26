@@ -22,8 +22,8 @@ enum Driver {
         if activate && controller.state == .runningForeground {
             _ = controller.wait(for: .runningBackground, timeout: 1.5)
         }
-        guard !app.alerts.firstMatch.exists, !app.secureTextFields.firstMatch.exists else {
-            return .result("알림이나 보안 입력란이 있어요. 직접 확인해 주세요.", false)
+        guard !app.alerts.firstMatch.exists else {
+            return .result("알림이 있어요. 직접 확인해 주세요.", false)
         }
         guard app.state == .runningForeground, controller.state != .runningForeground else {
             return .result("앱 전환 중에는 입력하지 않아요.", false)
@@ -82,8 +82,7 @@ enum Driver {
             return .result("이 입력란은 직접 확인해 주세요.", false)
         }
         field.tap()
-        guard app.state == .runningForeground, field.exists, field.isHittable,
-              !app.secureTextFields.firstMatch.exists else {
+        guard app.state == .runningForeground, field.exists, field.isHittable else {
             return .result("입력란이 바뀌었어요. 내용을 확인해 주세요.", false)
         }
         field.typeText(text)

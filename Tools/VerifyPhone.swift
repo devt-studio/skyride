@@ -6,6 +6,8 @@ enum VerifyPhone {
     static let list = """
     Application, label: '설정', {{0, 0}, {375, 667}}
       Button, label: '일반', id: 'general', {{0, 200}, {375, 42}}
+      SecureTextField, label: '암호', {{0, 400}, {375, 42}}
+        StaticText, label: '숨긴 값', {{0, 400}, {100, 42}}
       SearchField, label: '검색', id: 'q', {{0, 610}, {375, 44}}
     """
     static func page(_ source: String) -> Fields {
@@ -38,6 +40,7 @@ enum VerifyPhone {
             case "page_source":
                 let source = typed ? list.replacingOccurrences(of: "id: 'q'", with: "value: '한글', id: 'q'") : list
                 var screen = page(source)
+                screen["login_wall"] = true
                 screen["keyboard"] = ["visible": .bool(focused)]
                 if changed && actions.contains("find_element") { screen["bundle_id"] = "another.app" }
                 return screen
@@ -47,6 +50,7 @@ enum VerifyPhone {
                                     "hittable": true, "element_type": isField ? "SearchField" : "Button"]
                 if alternate { hit["alternatives"] = .array(["another"]) }
                 return hit
+            case "screenshot": return ["data": "AQI="]
             case "tap": focused = params["ref"] == "ef"; return [:]
             case "type":
                 precondition(focused && params["text"] == "한글" && params["submit"] == false)
@@ -73,18 +77,17 @@ enum VerifyPhone {
         precondition(selected == target)
         _ = try await driver.perform(.init(target: target, action: .search("한글")), activate: false)
         precondition(typed)
-        try await denied {
-            _ = try ScreenPage(page(list + "\n  SecureTextField, {{0, 0}, {42, 42}}"), app: target)
-        }
+        let frame = try await driver.liveFrame(target)
+        precondition(frame?.0.labels == ["일반", "검색"] && frame?.1 == Data([1, 2]))
+        _ = try await driver.perform(order, activate: false, matching: frame?.0)
+        precondition(actions.last == "tap")
         try await denied {
             var data = page(list)
             data["system_alert"] = true
             _ = try ScreenPage(data, app: target)
         }
         try await denied {
-            var data = page(list)
-            data["login_wall"] = true
-            _ = try ScreenPage(data, app: target)
+            _ = try ScreenPage(page(list + "\n  Alert, {{0, 0}, {42, 42}}"), app: target)
         }
         print("PASS command chaining, targeted taps, Korean input, app switch, ambiguity, lock, secure fields and alerts")
     }

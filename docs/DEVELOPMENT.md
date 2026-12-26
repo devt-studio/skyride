@@ -2,6 +2,8 @@
 
 [한국어 설치 안내](INSTALL.ko.md) · [English setup](README.en.md) · [Project overview](../README.md)
 
+For the iOS 27 standalone target, see [native setup](NATIVE.ko.md). Run `./Install.command --native --check` and `Tools/verify_native.sh` to build without signing and test the staged engine. The rest of this page covers the iCTRL target.
+
 ## Device installer
 
 For direct installation follow [the Mac instructions](README.en.md#install-from-a-mac-in-one-line). From an existing checkout, run `./Install.command`. The source checkout's launcher and the IPA kit's older `Distribution/Install.command` have different signing requirements.

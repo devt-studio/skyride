@@ -6,7 +6,21 @@
 <p align="center">한국어로 iPhone 앱의 화면을 읽고, 항목을 누르고, 글자를 입력하는 실험용 앱</p>
 <p align="center"><a href="docs/INSTALL.ko.md">설치 안내</a> · <a href="docs/README.en.md">English</a> · <a href="docs/DEVELOPMENT.md">Build &amp; tests</a> · <a href="LICENSE">License</a></p>
 
-**0.4 실험판 · iOS 17 이상 · 개발자 모드 필요** · [Joyride와의 차이 및 검증 결과](docs/JOYRIDE.ko.md)
+## iOS 27 단독 실행판 · 0.5
+
+iCTRL을 따로 설치하지 않고 Skyride 하나로 앱을 전환하고, 탭하고, 길게 누르고, 드래그할 수 있습니다. [Mobile Dive](https://github.com/PallavAg/mobile-dive)의 기기 제어 엔진을 사용합니다. 보안 입력란이 보여도 공유가 계속됩니다. 알림을 포함한 전체 화면과 마이크 음성이 OpenAI로 전송됩니다.
+
+Apple Silicon Mac에서 Xcode와 Network Extension을 지원하는 개발 팀을 준비하고 저장소 폴더에서 실행하세요.
+
+```sh
+./Install.command --native
+```
+
+[단독 실행판 설치와 터치 테스트](docs/NATIVE.ko.md) · 기기용 빌드와 시뮬레이터 실행을 확인했습니다. 실기기에서 페어링, 터치, Skydive 연결은 아직 검증하지 못했습니다.
+
+## iCTRL 실행기 버전 · 0.4
+
+**iOS 17 이상 · 개발자 모드 필요** · [Joyride와의 차이 및 검증 결과](docs/JOYRIDE.ko.md)
 
 Skyride는 [Joyride](https://github.com/fundotinc/joyride)의 실시간 음성 조작 방식을 iPhone에 적용하는 오픈 소스 프로젝트입니다. Skyride가 음성 연결과 명령 확인을 맡고, 같은 iPhone에 설치하는 [iCTRL](https://github.com/OpenMinis/iCTRL) 실행기가 화면을 읽고 실제로 탭하고 입력합니다. 한 줄 설치에 두 앱이 모두 포함됩니다.
 
@@ -76,7 +90,7 @@ GitHub의 **Code → Download ZIP**에는 소스만 들어 있습니다. 설치�
 
 ## 두 가지 사용 방식
 
-**Skydive Live**는 선택한 앱의 화면과 마이크 음성을 OpenAI로 보내고, 수신한 명령을 화면의 항목과 대조합니다. 이름으로 식별할 수 있는 탭, 수직 스크롤, 일반 입력란을 다룹니다. 다른 앱으로 전환하거나 보안 입력란을 감지하면 작업을 중지합니다. 프레임 속도는 iCTRL의 화면 조회 속도에 따라 달라집니다.
+**Skydive Live**는 선택한 앱의 화면과 마이크 음성을 OpenAI로 보내고, 수신한 명령을 화면의 항목과 대조합니다. 이름으로 식별할 수 있는 탭, 수직 스크롤, 일반 입력란을 다룹니다. 보안 입력란이 보여도 공유가 이어집니다. 다른 앱으로 전환하면 공유를 끝냅니다. 프레임 속도는 iCTRL의 화면 조회 속도에 따라 달라집니다.
 
 **기기 내 명령**은 ChatGPT 로그인이 필요 없습니다. 글자로 입력하거나 음성 명령을 켜고 ‘스카이라이드’로 시작하세요. 한 앱에서 최대 다섯 동작을 이어서 요청할 수 있습니다.
 

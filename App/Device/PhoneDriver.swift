@@ -114,7 +114,7 @@ struct PhoneDriver {
     }
 
     // Discard only a transition within the same verified app. A lock, app
-    // change, alert or secure field still throws and tears down the call.
+    // change or alert still throws and tears down the call.
     func liveFrame(_ app: Destination) async throws -> (ScreenPage, Data)? {
         try await ensureUnlocked()
         let before = try await snapshot(app)
@@ -177,9 +177,6 @@ struct ScreenPage {
     private static let kinds = ["Button", "StaticText", "Link", "Cell", "SearchField", "TextField", "TextView"]
 
     init(_ data: Fields, app: Destination) throws {
-        guard data["login_wall"]?.boolValue != true else {
-            throw ControlIssue("로그인이 필요한 화면은 직접 확인해 주세요.")
-        }
         guard data["bundle_id"]?.stringValue == app.bundle,
               data["system_alert"]?.boolValue != true,
               let source = data["source"]?.stringValue, !source.isEmpty else {
@@ -187,15 +184,17 @@ struct ScreenPage {
         }
         let all = PageSource.parse(source)
         screen = all.first { $0.kind == "Application" || $0.kind == "Window" }?.frame
-        guard !all.isEmpty, !all.contains(where: { ["SecureTextField", "Alert"].contains($0.kind) }) else {
-            throw ControlIssue("보안 입력란이나 알림을 직접 확인해 주세요.")
+        guard !all.isEmpty, !all.contains(where: { $0.kind == "Alert" }) else {
+            throw ControlIssue("화면을 읽을 수 없거나 알림이 떠 있어요.")
         }
         keyboard = data["keyboard"]?["visible"]?.boolValue ?? all.contains { $0.kind == "Keyboard" }
-        var keyboardDepth: Int?
+        var excludedDepth: Int?
         nodes = all.filter { node in
-            if let depth = keyboardDepth, node.depth <= depth { keyboardDepth = nil }
-            if node.kind == "Keyboard" { keyboardDepth = node.depth }
-            return keyboardDepth == nil && Self.kinds.contains(node.kind) &&
+            if let depth = excludedDepth, node.depth <= depth { excludedDepth = nil }
+            if excludedDepth == nil, node.kind == "Keyboard" || node.kind == "SecureTextField" {
+                excludedDepth = node.depth
+            }
+            return excludedDepth == nil && Self.kinds.contains(node.kind) &&
                    node.frame.width > 0 && node.frame.height > 0
         }
     }

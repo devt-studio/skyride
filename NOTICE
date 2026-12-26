@@ -27,3 +27,10 @@ The build downloads M159. See App/Live/WebRTC-License.txt.
 
 The kit includes third-party licensing materials in ThirdParty/.
 No affiliation with or endorsement by these projects or OpenAI is implied.
+
+Mobile Dive, Copyright 2026 PallavAg, Apache License 2.0
+https://github.com/PallavAg/mobile-dive/tree/90228cabfa31b87b09ef60d14ae821793fda962b
+The optional iOS 27 build adapts the pairing, local route, input, media,
+session and Control Center components. Dev T provides Skyride's interface,
+app identity, installer and system speech integration. The build includes
+the upstream NOTICE and licenses for the runtime and native dependencies.

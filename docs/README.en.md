@@ -2,6 +2,8 @@
 
 [한국어](../README.md) · [Build from source](DEVELOPMENT.md) · [License](../LICENSE)
 
+The experimental [iOS 27 standalone build](NATIVE.ko.md) uses the pinned Mobile Dive runtime. Run `./Install.command --native` for one app with a local packet tunnel. A secure field no longer ends sharing in either version. The instructions below cover the iCTRL build.
+
 Skyride 0.4 is an experimental Korean voice and text controller for iOS 17 and later. It pairs with the [iCTRL UI test runner](https://github.com/OpenMinis/iCTRL) on the same iPhone. The runner reads the current app’s UI and performs taps, typing and vertical scrolling. After setup, you can disconnect the computer.
 
 > [!IMPORTANT]

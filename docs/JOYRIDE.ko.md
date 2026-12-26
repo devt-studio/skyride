@@ -21,7 +21,7 @@
 | 설치 | Android APK 설치 후 접근성 서비스 승인 | Mac에서 한 줄로 설치를 시작합니다. 두 앱의 개발 서명, 신뢰, 개발자 모드와 페어링이 필요합니다. 재부팅 뒤 DDI를 다시 준비합니다. |
 | 첫 실행 | 소개, ChatGPT 로그인, 앱 접근 설정, Start | iCTRL 연결이 먼저입니다. 로그인 전에도 첫 화면에서 커서 예시를 볼 수 있습니다. |
 | 반복 사용 | 로그인과 작업 공간을 관리하며 위젯·빠른 설정으로도 시작 | 저장된 페어링으로 Live 시작과 기기 재연결을 이어서 진행합니다. 로그인을 유지하더라도 현재 iCTRL 연결 동안만 유효합니다. 홈 위젯과 제어 센터 버튼은 없습니다. |
-| 대상 선택 | Android 화면과 활성 창을 추적하며 앱 간 작업 지원 | 허용한 앱 하나로 제한합니다. 화면이 잠기거나 다른 앱·경고창·보안 입력란이 감지되면 중지합니다. 감지 지연이 있을 수 있습니다. |
+| 대상 선택 | Android 화면과 활성 창을 추적하며 앱 간 작업 지원 | 허용한 앱 하나로 제한합니다. 화면이 잠기거나 다른 앱·경고창이 감지되면 중지합니다. 감지 지연이 있을 수 있습니다. |
 | 실시간 응답 | 미디어와 명령을 WebRTC로 교환 | 같은 유형의 음성 세션, 영상과 명령 전송을 구현했습니다. [공식 Skydive 지원 환경](https://learn.chatgpt.com/docs/features/skydive)은 macOS와 Windows입니다. iOS에서의 접근 승인은 미검증입니다. |
 | 화면과 포인터 | [접근성 오버레이](https://github.com/fundotinc/joyride/blob/v0.1.27/kernel/service/src/inc/fun/joyride/skydive/SkydiveOverlays.kt)에 [움직이는 커서와 탭 효과](https://github.com/fundotinc/joyride/blob/v0.1.27/kernel/service/src/inc/fun/joyride/skydive/SkydivePointer.kt)를 직접 표시 | [Apple의 영상 통화용 PiP](https://developer.apple.com/documentation/avkit/adopting-picture-in-picture-for-video-calls)로 작은 공유 영상 안에 표시합니다. 실제 앱 위의 동일 위치에 겹쳐 보이지 않습니다. 작은 창 지원 여부와 지연은 기기에서 확인해야 합니다. |
 | 동작 범위 | [Android 어댑터](https://github.com/fundotinc/joyride/blob/v0.1.27/kernel/runtime/skydive/android.mjs)가 키, 드래그, 펜, 주석 등도 처리 | 이름과 위치를 재확인할 수 있는 탭, 일반 입력란, 수직 스크롤 위주입니다. 캔버스 임의 좌표, 복잡한 키 조합, 드래그, 그림은 지원하지 않습니다. |
@@ -47,7 +47,7 @@ Joyride는 [영상 송신 코드](https://github.com/fundotinc/joyride/blob/v0.1
 
 Skyride는 [화면 캡처 전후에 UI와 대상 앱을 재확인](../App/Device/PhoneDriver.swift)합니다. 전송 뒤 130ms를 기다리고 개별 인코딩 확인에도 100ms 이상이 들어갑니다. 즉, 정상 경로에서 RPC와 인코딩 비용을 빼고도 새 화면은 이론상 초당 약 4.3회 이하입니다. 같은 장면의 반복 전송은 새 화면으로 세지 않습니다. 이 수치는 실기기 측정값이 아닙니다. 빠르게 스크롤하거나 애니메이션 중인 화면에서는 커서가 늦거나 장면이 건너뛰어질 수 있습니다.
 
-0.4에서는 같은 앱에서 캡처 도중 화면이 변하면 그 장면을 버리고 최대 3번 더 확인합니다. 앱 변경과 보안 화면은 재시도하지 않습니다. [발화 종료 처리](../App/Live/LiveProtocol.swift)는 같은 묶음에서 앞선 동작을 살리고, 경계 뒤의 동작과 이전 발화의 미완성 명령을 버립니다. 사용자 중지나 통화 종료가 오면 남은 작업을 취소합니다. 기기에 이미 전달한 탭은 완료될 수 있습니다.
+0.4에서는 같은 앱에서 캡처 도중 화면이 변하면 그 장면을 버리고 최대 3번 더 확인합니다. 앱 변경과 시스템 알림은 재시도하지 않습니다. [발화 종료 처리](../App/Live/LiveProtocol.swift)는 같은 묶음에서 앞선 동작을 살리고, 경계 뒤의 동작과 이전 발화의 미완성 명령을 버립니다. 사용자 중지나 통화 종료가 오면 남은 작업을 취소합니다. 기기에 이미 전달한 탭은 완료될 수 있습니다.
 
 ## 확인한 범위
 

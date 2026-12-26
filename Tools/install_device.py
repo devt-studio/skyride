@@ -186,11 +186,16 @@ def setup(tmp, check):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Build and inspect without signing or installing.")
+    parser.add_argument("--native", action="store_true", help="Build standalone Skyride for iOS 27.")
     args = parser.parse_args()
     if sys.platform != "darwin":
         sys.exit("Mac과 Xcode가 필요합니다.")
     with tempfile.TemporaryDirectory(prefix="skyride-") as folder:
-        setup(Path(folder), args.check)
+        if args.native:
+            from Tools.install_native import install_native
+            install_native(Path(folder), args.check)
+        else:
+            setup(Path(folder), args.check)
 
 
 if __name__ == "__main__":
