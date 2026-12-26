@@ -2,6 +2,7 @@
 import hashlib
 import plistlib
 import sys
+import subprocess
 
 from Distribution import install
 from Tools.install_device import BUILD, check_id, choose_team, run, select_device
@@ -31,8 +32,9 @@ def install_native(tmp, check):
     destination = "generic/platform=iOS"
     signing = ["CODE_SIGNING_ALLOWED=NO"]
     if not check:
-        name, udid = select_device(tmp)
-        props = next((p for _, (u, p) in install.connected_phones(tmp) if u == udid), None)
+        print("잠금을 푼 iPhone을 USB로 연결하거나 페어링한 Mac과 같은 Wi-Fi에 연결하세요.")
+        name, udid = select_device(tmp, wireless=True)
+        props = next((p for _, (u, p) in install.connected_phones(tmp, wireless=True) if u == udid), None)
         if not props or int(props["osVersionNumber"].split(".")[0]) < 27:
             sys.exit("iOS 27 이상인 iPhone을 연결하세요.")
         team = choose_team()
@@ -44,20 +46,27 @@ def install_native(tmp, check):
         destination = "platform=iOS,id=" + udid
         signing = [f"DEVELOPMENT_TEAM={team}", *signing_options("ai.devt.skyride" + suffix, team, udid)]
 
+    print("1/3  설치 도구와 라이브러리를 준비합니다. 첫 빌드에는 몇 분이 걸릴 수 있어요.")
     project = prepare()
+    print("2/3  Skyride와 확장 두 개를 빌드합니다.")
     derived = BUILD / ("derived-native" + suffix)
     run("xcodebuild", "-project", project / "Skyride.xcodeproj", "-scheme", "Skyride",
         "-configuration", "Release", "-destination", destination, "-derivedDataPath", derived,
         "-quiet", f"SKYRIDE_INSTALL_SUFFIX={suffix}", *signing, "build")
     app = derived / "Build/Products/Release-iphoneos/Skyride.app"
     bundle = "ai.devt.skyride" + suffix
+    print("3/3  빌드 결과를 검사합니다.")
     verify(app, bundle)
     if check:
         print("Skyride와 두 확장을 확인했어요. 서명하거나 설치하지 않았어요.")
         return
     run("codesign", "--verify", "--deep", "--strict", app)
-    if not any(udid == u for _, (u, _) in install.connected_phones(tmp)):
-        sys.exit("선택한 iPhone의 USB 연결이 끊겼어요.")
+    if not any(udid == u for _, (u, _) in install.connected_phones(tmp, wireless=True)):
+        sys.exit("선택한 iPhone이 연결되어 있지 않아요. 다른 기기에는 설치하지 않아요.")
     run("xcrun", "devicectl", "device", "install", "app", "--device", udid, app)
-    run("xcrun", "devicectl", "device", "process", "launch", "--device", udid, bundle)
-    print("Skyride에서 ‘이 iPhone 페어링’을 눌러 주세요.")
+    print("설치가 끝났어요. iPhone에서 Skyride를 엽니다.")
+    try:
+        run("xcrun", "devicectl", "device", "process", "launch", "--device", udid, bundle)
+    except subprocess.CalledProcessError:
+        print("자동 실행하지 못했어요. 잠금을 풀고 홈 화면에서 Skyride를 여세요.")
+    print("처음이라면 ‘이 iPhone 페어링’을 누르세요. 설치 가이드 https://github.com/devt-studio/skyride/blob/main/docs/NATIVE.ko.md")

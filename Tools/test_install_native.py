@@ -93,3 +93,33 @@ class ProfileTests(unittest.TestCase):
         profiles[0]["DeveloperCertificates"] = [b"fixture"]
         profiles[1]["Entitlements"].pop("com.apple.developer.networking.networkextension")
         self.assertFalse(match())
+
+
+class NetworkDeviceTests(unittest.TestCase):
+    @patch("subprocess.run")
+    def test_paired_wifi_only_for_native(self, _run):
+        from Distribution import install
+        from Tools.test_install_device import phone
+        import json
+        with tempfile.TemporaryDirectory() as folder:
+            tmp = Path(folder)
+            stale = phone("STALE", "localNetwork")
+            stale["connectionProperties"]["tunnelState"] = "unavailable"
+            devices = [phone("PHONE", "localNetwork"), phone("NO", "wifi", paired=False),
+                       phone("SIM", "sameMachine"), stale, phone("PAD", "wifi", model="iPad14,1")]
+            (tmp / "devices.json").write_text(json.dumps({"result": {"devices": devices}}))
+            self.assertEqual(install.connected_phones(tmp), [])
+            label, device = install.device(tmp, require_ddi=False, wireless=True)
+            self.assertIn("Wi-Fi", label)
+            self.assertEqual(device, "PHONE")
+
+    @patch("subprocess.run")
+    def test_refresh_after_reboot_must_still_use_selected_device(self, _run):
+        from Distribution import install
+        disabled = [("One", ("A", {"developerModeStatus": "disabled"}))]
+        props = {"developerModeStatus": "enabled", "osVersionNumber": "27.4"}
+        with patch.object(install, "connected_phones", side_effect=[disabled, [("Two", ("B", props))]]):
+            with self.assertRaises(install.DeviceNotReady):
+                install.device(None, require_ddi=False, wireless=True)
+        with patch.object(install, "connected_phones", side_effect=[disabled, [("One", ("A", props))]]):
+            self.assertEqual(install.device(None, require_ddi=False, wireless=True)[1], "A")

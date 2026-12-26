@@ -47,7 +47,7 @@ def select(items, label):
     return items[int(index) - 1]
 
 
-def connected_phones(tmp):
+def connected_phones(tmp, *, wireless=False):
     out = tmp / "devices.json"
     subprocess.run(["xcrun", "devicectl", "list", "devices", "--timeout", "12", "--json-output", out],
                    check=True, stdout=subprocess.DEVNULL)
@@ -57,11 +57,16 @@ def connected_phones(tmp):
         link = {**fields.get("connection", {}), **item.get("connectionProperties", {})}
         hw = {**fields.get("hardware", {}), **item.get("hardwareProperties", {})}
         props = {**fields.get("software", {}), **fields.get("state", {}), **item.get("deviceProperties", {})}
-        if (link.get("transportType") in ("wired", "usb") and link.get("pairingState") == "paired"
+        transport = link.get("transportType")
+        available = transport in ("wired", "usb") or (
+            wireless and transport in ("localNetwork", "wifi") and link.get("tunnelState") != "unavailable")
+        if (available and link.get("pairingState") == "paired"
                 and hw.get("productType", "").startswith("iPhone") and hw.get("udid")
                 and not hw.get("isVirtual", False) and hw.get("fidelity") != "simulated"):
             name = "".join(c for c in props.get("name", "iPhone") if c.isprintable())
             title = f'{name} ({hw["productType"]}, {hw["udid"][-4:]})'
+            if wireless:
+                title += " · " + ("USB" if transport in ("wired", "usb") else "Wi-Fi")
             phones.append((title, (hw["udid"], props)))
     return phones
 
@@ -70,11 +75,18 @@ class DeviceNotReady(SystemExit):
     """The user can plug in, pair or enable Developer Mode and retry."""
 
 
-def device(tmp, require_ddi=True):
-    phones = connected_phones(tmp)
+def device(tmp, require_ddi=True, *, wireless=False):
+    phones = connected_phones(tmp, wireless=wireless)
     if not phones:
+        if wireless:
+            raise DeviceNotReady("iPhone의 잠금을 풀고 USB로 연결하세요. 이미 페어링했다면 같은 Wi-Fi에서도 사용할 수 있어요.")
         raise DeviceNotReady("설치할 iPhone을 USB로 연결하고 Mac 신뢰와 페어링을 마쳐 주세요.")
     name, (udid, props) = select(phones, "기기")
+    if wireless and props.get("developerModeStatus") != "enabled":
+        # CoreDevice can cache a disabled state across the Developer Mode restart.
+        subprocess.run(["xcrun", "devicectl", "device", "info", "lockState", "--device", udid,
+                        "--timeout", "12", "--quiet"], capture_output=True)
+        props = next((p for _, (u, p) in connected_phones(tmp, wireless=True) if u == udid), {})
     if props.get("developerModeStatus") != "enabled":
         raise DeviceNotReady("iPhone에서 개발자 모드를 켜고 재시동한 뒤 승인해 주세요.")
     if require_ddi and not props.get("ddiServicesAvailable"):

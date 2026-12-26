@@ -2,7 +2,17 @@
 
 [한국어](../README.md) · [Build from source](DEVELOPMENT.md) · [License](../LICENSE)
 
-The experimental [iOS 27 standalone build](NATIVE.ko.md) uses the pinned Mobile Dive runtime. Run `./Install.command --native` for one app with a local packet tunnel. A secure field no longer ends sharing in either version. The instructions below cover the iCTRL build.
+## Install standalone Skyride 0.5.1
+
+Use an Apple Silicon Mac with Xcode 27.3 or later, an iPhone running iOS 27 or later, and an Apple developer team that supports Network Extensions. Pair the phone in Device Hub, enable Developer Mode, and unlock the phone. Connect over USB or use the same Wi-Fi network after pairing.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/devt-studio/skyride/main/install.sh | /bin/bash
+```
+
+Confirm the device and team with **y**. Run the same command to update. The script builds and signs the app on your Mac. The [illustrated guide](NATIVE.ko.md) shows the Korean labels for pairing, local VPN setup, touch testing and voice commands. Local voice commands run on your phone without signing in. The optional Skydive session shares your screen and microphone with OpenAI, including notifications and sign-in screens, until you stop sharing.
+
+## Legacy iCTRL version
 
 Skyride 0.4 is an experimental Korean voice and text controller for iOS 17 and later. It pairs with the [iCTRL UI test runner](https://github.com/OpenMinis/iCTRL) on the same iPhone. The runner reads the current app’s UI and performs taps, typing and vertical scrolling. After setup, you can disconnect the computer.
 

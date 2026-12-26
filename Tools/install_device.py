@@ -58,10 +58,10 @@ def choose_team():
             return choice
 
 
-def select_device(tmp):
+def select_device(tmp, *, wireless=False):
     while True:
         try:
-            return install.device(tmp, require_ddi=False)
+            return install.device(tmp, require_ddi=False, wireless=wireless)
         except install.DeviceNotReady as issue:
             print(issue)
             print("iPhone의 설정 → 개인정보 보호 및 보안 → 개발자 모드를 확인하세요. 메뉴가 없으면 Xcode에서 먼저 페어링하세요.")
@@ -204,6 +204,6 @@ if __name__ == "__main__":
     except (KeyboardInterrupt, EOFError):
         sys.exit("\n취소했어요.")
     except subprocess.CalledProcessError as error:
-        sys.exit(f"{Path(error.cmd[0]).name} 단계에서 중지했어요. 위 오류를 확인한 뒤 Install.command를 다시 실행하세요.")
+        sys.exit(f"{Path(error.cmd[0]).name} 단계에서 중지했어요. 위 오류를 확인한 뒤 같은 설치 명령을 다시 실행하세요.")
     except (OSError, KeyError, ValueError, zipfile.BadZipFile) as error:
         sys.exit(f"설치 준비를 마치지 못했어요. {error}")
