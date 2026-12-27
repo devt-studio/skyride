@@ -23,6 +23,9 @@ ln -s "$PWD/$runtime" "$work/iOS/App"
 cp -R .build/dive/Tests "$work/"
 # Local setup validates developer services. Foreground verification belongs to live calls.
 patch -s -d "$work/Tests/Flight" -p0 < Tools/NativeStartup.patch
+# Match PhoneSession's MainActor isolation so delayed sends and incoming events
+# never race on the test session's outbox or simulated clock.
+patch -s -d "$work/Tests/Flight" -p0 < Tools/NativeSession.patch
 for suite in policy Screens Session Startup; do
   bash "$work/Tests/Flight/$suite.sh"
 done

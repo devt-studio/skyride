@@ -1,0 +1,8 @@
+--- SessionChecks.swift
++++ SessionChecks.swift
+@@ -6 +6 @@
+-@main struct SessionChecks {
++@main @MainActor struct SessionChecks {
+@@ -492 +492 @@
+-final class TestSession {
++@MainActor final class TestSession {
